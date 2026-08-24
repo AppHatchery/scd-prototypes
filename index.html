@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCD Digital Care Toolkit — AppHatchery × CHOA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:       #142B3B;
+    --ink-2:     #1E4258;
+    --paper:     #F4EEE1;
+    --paper-2:   #FFFFFF;
+    --gold:      #A9793A;
+    --gold-lt:   #EAD9B4;
+    --seal:      #7C2A32;
+    --text:      #1B2A2F;
+    --muted:     #5E6E72;
+    --line:      rgba(20,43,59,0.14);
+    --line-lt:   rgba(255,255,255,0.16);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--paper);
+    color:var(--text);
+    line-height:1.5;
+  }
+  a{color:inherit;text-decoration:none}
+  .mono{font-family:'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase}
+
+  /* ── HERO ─────────────────────────────────────────── */
+  .hero{
+    position:relative;
+    background:
+      radial-gradient(circle at 18% 20%, rgba(234,217,180,0.09) 0, transparent 40%),
+      radial-gradient(circle at 82% 78%, rgba(234,217,180,0.07) 0, transparent 45%),
+      linear-gradient(155deg, var(--ink), var(--ink-2));
+    color:var(--paper);
+    padding:5rem 1.5rem 6.5rem;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:'';position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background-image:radial-gradient(circle, rgba(244,238,225,0.06) 1px, transparent 1px);
+    background-size:22px 22px;
+  }
+  .hero-inner{max-width:760px;margin:0 auto;position:relative;text-align:center}
+  .eyebrow{
+    font-size:.72rem;color:var(--gold-lt);opacity:.9;margin-bottom:1.6rem;
+  }
+  .hero h1{
+    font-family:'Fraunces',serif;font-weight:600;font-optical-sizing:auto;
+    font-size:clamp(2.4rem, 5.5vw, 3.8rem);
+    color:#FBF6EA;
+    margin-bottom:1.1rem;
+    letter-spacing:-0.01em;
+  }
+  .hero p{
+    font-size:1.05rem;color:rgba(244,238,225,0.78);max-width:520px;margin:0 auto;
+  }
+  .seal{
+    width:92px;height:92px;border-radius:50%;margin:2.4rem auto 0;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    background:radial-gradient(circle at 35% 30%, #3A281C, #241811);
+    border:2px solid var(--gold);
+    box-shadow:0 0 0 5px rgba(169,121,58,0.14), 0 14px 28px rgba(0,0,0,0.35);
+    animation:sealIn .7s cubic-bezier(.2,.8,.3,1.1) both;
+  }
+  @keyframes sealIn{from{opacity:0;transform:scale(.7) rotate(-14deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+  .seal svg{width:26px;height:26px;fill:var(--gold-lt);margin-bottom:2px}
+  .seal span{font-size:.5rem;color:var(--gold-lt);letter-spacing:.16em}
+
+  @media (prefers-reduced-motion: reduce){
+    .seal{animation:none}
+  }
+
+  /* ── SECTION SHELL ────────────────────────────────── */
+  .toolkit{max-width:1080px;margin:-3.5rem auto 0;padding:0 1.5rem 5rem;position:relative;z-index:2}
+  .entry{
+    background:var(--paper-2);
+    border:1px solid var(--line);
+    border-radius:22px;
+    box-shadow:0 20px 50px -28px rgba(20,43,59,0.35);
+    padding:2.6rem;
+    margin-bottom:2.4rem;
+    display:grid;
+    grid-template-columns:340px 1fr;
+    gap:3rem;
+    align-items:center;
+  }
+  .entry.reverse{grid-template-columns:1fr 340px}
+  .entry.reverse .entry-frame{order:2}
+  .entry-copy .eyebrow{color:var(--gold);opacity:1;margin-bottom:1rem}
+  .entry-copy h2{
+    font-family:'Fraunces',serif;font-weight:600;font-size:2rem;margin-bottom:.9rem;color:var(--ink);
+  }
+  .entry-copy p{color:var(--muted);font-size:1rem;margin-bottom:1.6rem;max-width:46ch}
+  .stamp-link{
+    display:inline-flex;align-items:center;gap:.5rem;
+    font-size:.82rem;font-weight:600;color:var(--seal);
+    border:1.5px solid var(--seal);border-radius:100px;
+    padding:.65rem 1.3rem;
+    transition:background .18s, color .18s;
+  }
+  .stamp-link:hover{background:var(--seal);color:#FBF6EA}
+  .stamp-link svg{width:14px;height:14px}
+
+  /* ── PHONE FRAME ──────────────────────────────────── */
+  .entry-frame{display:flex;justify-content:center}
+  .phone-shell{
+    position:relative;
+    width:min(300px, 100%);
+    aspect-ratio:390/844;
+    border-radius:44px;
+    background:linear-gradient(160deg,#20262c,#0d1013);
+    padding:38px 12px 14px;
+    box-shadow:
+      0 30px 60px -22px rgba(20,43,59,0.45),
+      inset 0 0 0 2px rgba(255,255,255,0.05);
+    transition:transform .35s ease;
+  }
+  .phone-shell:hover{transform:translateY(-6px)}
+  .phone-screen{
+    position:relative;
+    width:100%;height:100%;
+    border-radius:26px;
+    overflow:hidden;
+    background:#000;
+  }
+  .phone-screen iframe{
+    width:100%;height:100%;border:0;display:block;
+  }
+  .island{
+    position:absolute;top:13px;left:50%;transform:translateX(-50%);
+    width:86px;height:22px;border-radius:14px;background:#0d1013;
+    z-index:5;box-shadow:inset 0 0 0 1px rgba(255,255,255,0.06);
+    pointer-events:none;
+  }
+  .side-btn{position:absolute;background:#171b1f;border-radius:2px 0 0 2px}
+  .side-btn.power{right:-2px;top:140px;width:3px;height:56px;border-radius:0 2px 2px 0}
+  .side-btn.vol1{left:-2px;top:116px;width:3px;height:30px}
+  .side-btn.vol2{left:-2px;top:154px;width:3px;height:44px}
+
+  /* ── SIBY PANEL (no phone frame) ──────────────────── */
+  .panel-entry{grid-template-columns:1fr;gap:1.8rem}
+  .panel-frame{
+    width:100%;border-radius:16px;overflow:hidden;
+    border:1px solid var(--line);
+    box-shadow:0 20px 44px -30px rgba(20,43,59,0.4);
+  }
+  .panel-bar{
+    background:#EDE7D8;border-bottom:1px solid var(--line);
+    padding:.6rem .9rem;display:flex;gap:.4rem;align-items:center;
+  }
+  .panel-bar span{width:9px;height:9px;border-radius:50%;background:#D8CBA8}
+  .panel-frame iframe{width:100%;height:560px;border:0;display:block;background:#F9F7F4}
+
+  /* ── FOOTER ───────────────────────────────────────── */
+  footer{
+    text-align:center;padding:3rem 1.5rem 4rem;color:var(--muted);font-size:.85rem;
+  }
+  footer .note{margin-top:.5rem;font-size:.76rem;color:#8A9498}
+
+  /* ── RESPONSIVE ───────────────────────────────────── */
+  @media (max-width:860px){
+    .entry, .entry.reverse{grid-template-columns:1fr;gap:2rem}
+    .entry.reverse .entry-frame{order:0}
+    .entry-copy p{max-width:none}
+    .phone-shell{width:min(240px,70vw)}
+  }
+  @media (max-width:520px){
+    .hero{padding:3.5rem 1.2rem 5rem}
+    .entry{padding:1.8rem}
+  }
+
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow mono">AppHatchery × Children's Healthcare of Atlanta</div>
+    <h1>SCD Digital Care Toolkit</h1>
+    <p>Three prototypes built with families and care teams to make navigating sickle cell disease care a little easier — from a first clinic visit to the 2am question that can't wait until morning.</p>
+    <div class="seal">
+      <svg viewBox="0 0 24 24"><path d="M12 2l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.5-4.8 2.5.9-5.4-3.9-3.8 5.4-.8z"/></svg>
+      <span class="mono">Prototype</span>
+    </div>
+  </div>
+</div>
+
+<div class="toolkit">
+
+  <!-- CHOA SCD HANDBOOK -->
+  <div class="entry">
+    <div class="entry-frame">
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <iframe src="handbook/index.html" title="CHOA SCD Handbook prototype" loading="lazy"></iframe>
+        </div>
+        <div class="island"></div>
+        <div class="side-btn power"></div>
+        <div class="side-btn vol1"></div>
+        <div class="side-btn vol2"></div>
+      </div>
+    </div>
+    <div class="entry-copy">
+      <div class="eyebrow mono">Patient &amp; family education</div>
+      <h2>SCD Handbook</h2>
+      <p>A mobile companion to the CHOA Sickle Cell Disease Handbook — complications, tests, clinic info, and an always-visible emergency shortcut, organized for a worried search at 2am as much as a calm afternoon read.</p>
+      <a class="stamp-link" href="handbook/index.html" target="_blank" rel="noopener">
+        Open full prototype
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- SCD TEEN PASSPORT -->
+  <div class="entry reverse">
+    <div class="entry-frame">
+      <div class="phone-shell">
+        <div class="phone-screen">
+          <iframe src="passport/index.html" title="SCD Teen Passport prototype" loading="lazy"></iframe>
+        </div>
+        <div class="island"></div>
+        <div class="side-btn power"></div>
+        <div class="side-btn vol1"></div>
+        <div class="side-btn vol2"></div>
+      </div>
+    </div>
+    <div class="entry-copy">
+      <div class="eyebrow mono">Care navigation · ages 13+</div>
+      <h2>SCD Teen Passport</h2>
+      <p>A health passport teens can pull up at any visit — care team, medications, individualized pain plan, and history — written so a teenager owns the story of their own care.</p>
+      <a class="stamp-link" href="passport/index.html" target="_blank" rel="noopener">
+        Open full prototype
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+      </a>
+    </div>
+  </div>
+
+  <!-- SIBY CHATBOT -->
+  <div class="entry panel-entry">
+    <div class="entry-copy">
+      <div class="eyebrow mono">AI chat assistant</div>
+      <h2>Siby</h2>
+      <p>A 24/7 chatbot trained on CHOA's own SCD resources, built for the logistical, non-medical questions that come up between visits — transportation, insurance, financial assistance, and first-appointment prep.</p>
+      <a class="stamp-link" href="chatbot/index.html" target="_blank" rel="noopener">
+        Open full prototype
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg>
+      </a>
+    </div>
+    <div class="panel-frame">
+      <div class="panel-bar"><span></span><span></span><span></span></div>
+      <iframe src="chatbot/index.html" title="Siby chatbot prototype" loading="lazy"></iframe>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Built by AppHatchery, Georgia CTSA, in partnership with Children's Healthcare of Atlanta.
+  <div class="note">Prototypes shown for research and stakeholder review — not for clinical use.</div>
+</footer>
+
+</body>
+</html>

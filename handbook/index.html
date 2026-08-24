@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1A3E6F">
+<title>CHOA SCD Handbook</title>
+<script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@18.3.1",
+    "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+    "lucide-react": "https://esm.sh/lucide-react@0.383.0?external=react"
+  }
+}
+</script>
+<script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+<style>
+  html, body { height: 100%; margin: 0; padding: 0; background: #EEF2F9; overflow: hidden; }
+  #root { height: 100%; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AlertTriangle, ChevronRight, ChevronLeft, Phone, Home,
+  Search, X, CheckCircle, MapPin, Clock, Activity, Heart,
+  Eye, Wind, Thermometer, Brain, Droplets, Droplet, Star, BookOpen,
+  Stethoscope, List, Info, Zap, FileText, Bookmark, BookmarkCheck,
+  Bone, ArrowDownToLine, Gauge, Scale, BadgeAlert, HelpCircle, Filter,
+  Users, ClipboardList
+} from "lucide-react";
+
+// ─── Design tokens ──────────────────────────────────────────
+const C = {
+  primary:         '#1A3E6F',
+  primaryDark:     '#0F2A4E',
+  primaryLight:    '#EBF1FA',
+  primaryBorder:   '#B8CEEA',
+  emergency:       '#C41E3A',
+  emergencyLight:  '#FFF0F3',
+  emergencyBorder: '#F4B8C3',
+  high:            '#C75500',
+  highLight:       '#FFF4ED',
+  highBorder:      '#FFBA8A',
+  moderate:        '#9A6500',
+  moderateLight:   '#FFFBEB',
+  moderateBorder:  '#F0D070',
+  teal:            '#0D7C6E',
+  tealLight:       '#E6F5F2',
+  tealBorder:      '#80CCC4',
+  purple:          '#5A2D91',
+  purpleLight:     '#F2ECFB',
+  purpleBorder:    '#C5A8E8',
+  bg:              '#EEF2F9',
+  surface:         '#FFFFFF',
+  text:            '#1C2B3A',
+  textBody:        '#3D5166',
+  textMuted:       '#7089A3',
+  border:          '#D5DEEE',
+};
+
+const SEV = {
+  emergency: { color: C.emergency, light: C.emergencyLight, border: C.emergencyBorder, label: '911 / ER', filterLabel: '911 / ER' },
+  high:      { color: C.high,      light: C.highLight,      border: C.highBorder,      label: 'Urgent',   filterLabel: 'Urgent'   },
+  moderate:  { color: C.moderate,  light: C.moderateLight,  border: C.moderateBorder,  label: 'See provider', filterLabel: 'See provider' },
+};
+
+// ─── Data ────────────────────────────────────────────────────
+const COMPLICATIONS = [
+  {
+    id: 'fever', name: 'Fever & Infection', severity: 'emergency', icon: Thermometer, implemented: true,
+    tagline: '101°F or higher is always a medical emergency',
+    symptoms: ['Temperature 101°F (38.3°C) or higher','Cough, chills, or body aches','Runny or stuffy nose','Vomiting or diarrhea','Weakness or fatigue','Headache'],
+    doNow: ['Take temperature with a thermometer — not by touch alone','Call the Sickle Cell Disease Clinic RIGHT AWAY if 101°F+','Do NOT give acetaminophen or ibuprofen before being evaluated — it hides the fever','Be ready to go to the emergency department immediately'],
+    detail: `Fever is a medical emergency for children with sickle cell disease. Do not wait until the next day to call the clinic or your primary care doctor.\n\nChildren with SCD have a higher chance of getting infections, and those infections can be life-threatening. The spleen — which normally helps fight infection — is damaged by sickle cells early in life, making it harder for the body to fight off bacteria.\n\nYour child will need a complete physical exam, blood tests (including blood cultures), and possibly a chest X-ray and urine test. If an infection is found, your child will likely need IV antibiotics in the hospital.`,
+    prevention: ['Give penicillin twice daily as prescribed — do not skip doses','Keep all vaccines up to date, including the flu vaccine','Wash hands often — at least 20 seconds with soap and water','Avoid contact with people who are sick'],
+    followUp: 'After going home, continue all antibiotics exactly as prescribed — finish the full course even if your child feels better. Follow up in the Sickle Cell Disease Clinic as directed.',
+    when911: false,
+  },
+  {
+    id: 'acs', name: 'Acute Chest Syndrome', severity: 'emergency', icon: Wind, implemented: true,
+    tagline: 'Serious lung complication — can get worse quickly',
+    symptoms: ['Trouble breathing (fast or heavy breathing)','Fever 101°F or higher','Cough','Chest pain','Low oxygen level','Back or belly pain'],
+    doNow: ['Get medical help right away','Call the Sickle Cell Disease Clinic','Go to the emergency department (ED) immediately'],
+    detail: `Acute chest syndrome (ACS) is a serious lung problem in children with SCD. It looks like pneumonia on a chest X-ray. It can be caused by sickle cells blocking blood vessels in the lungs, a lung infection, fat droplets released during a bone pain crisis, or extreme sleepiness from pain medicine.\n\nACS can get worse quickly and become life-threatening. Children with asthma are at even higher risk. Repeated ACS can cause lasting lung damage.\n\nTreatment is in the hospital and may include IV fluids, breathing treatments, antibiotics, oxygen, and possibly a blood transfusion or BiPAP breathing support.`,
+    prevention: ['Follow up with clinic and lung doctor as advised','Keep vaccines up to date, especially flu vaccine','Give prescribed breathing treatments and inhalers as directed','Practice deep breathing exercises (incentive spirometry) during any hospital stay'],
+    followUp: 'Your child needs a clinic visit after leaving the hospital. Many children also need to see a pulmonologist (lung doctor) to prevent ACS from happening again.',
+    when911: false,
+  },
+  {
+    id: 'stroke', name: 'Stroke', severity: 'emergency', icon: Brain, implemented: true,
+    tagline: 'Call 911 — every minute matters',
+    symptoms: ['Slurred or confused speech (when speech was clear before)','Weakness or inability to move one side of the body (face, arm, or leg)','Unsteady walk when walking was normal before','Numbness or tingling on one side of the body','Very bad headache that won\'t go away','Seizures (jerking or twitching)','Loss of consciousness','Sudden changes in vision'],
+    doNow: ['Call 911 immediately','Take your child to the nearest emergency department','Do not wait — call even if symptoms seem to get better on their own'],
+    detail: `Strokes are more common in children with HbSS but can happen with other SCD types too. They most often occur in children ages 2–5 but can happen at any age.\n\nA stroke cuts off blood and oxygen supply to part of the brain, causing brain cells to die. The part of the body controlled by that brain area may stop working — this is why an arm or leg may become weak or unable to move.\n\nA brain ultrasound called a Transcranial Doppler (TCD) can identify children at higher stroke risk BEFORE a stroke happens. Children with HbSS or HbS Beta-0 Thalassemia should have a TCD every year from age 2 to 16.`,
+    prevention: ['TCD screening every year from ages 2–16 (for HbSS and HbS Beta-0)','Monthly blood transfusions if TCD results are abnormal','Hydroxyurea treatment may reduce stroke risk','A bone marrow transplant (BMT) can cure SCD and prevent stroke'],
+    followUp: 'After a stroke, your child will need physical, occupational, and speech therapy, plus follow-up with a neurologist and psychologist. 70% of children who had a stroke will have another if not treated — monthly transfusions significantly reduce this risk.',
+    when911: true,
+  },
+  {
+    id: 'pain_episode', name: 'Pain Episode', severity: 'high', icon: Zap, implemented: true,
+    tagline: 'Most common SCD problem — many can be managed at home',
+    symptoms: ['Sudden pain anywhere in the body','Most common in arms, legs, chest, back, and belly','Swelling, warmth, or tenderness in the painful area','In babies: swollen hands or feet (hand-foot syndrome / dactylitis)','Pain that lasts hours to days to sometimes weeks'],
+    doNow: ['Give pain medicine (acetaminophen or ibuprofen) as directed','Increase fluids — water is best','Apply warmth (NOT ice) to the painful area — always put a cloth between heat and skin','Help your child rest in a quiet, comfortable place','Use distraction: TV, music, games, talking with friends'],
+    detail: `A pain episode (also called a vaso-occlusive episode or VOE) is the most common problem for children with SCD. It happens when sickle cells block blood flow and cut off oxygen to an area of the body.\n\nMost pain episodes can be managed at home. Your child's provider will create a Pain Action Plan listing treatments that have worked before.\n\nFor mild pain: acetaminophen (Tylenol) or ibuprofen (Motrin, Advil). For more severe pain: a stronger opioid medicine prescribed by your child's doctor.\n\nTake your child to the hospital if: pain cannot be controlled at home, they have fever (101°F+), trouble breathing, weakness, or loss of consciousness.`,
+    prevention: ['Drink plenty of water every day','Sleep 7–8 hours each night','Reduce and manage stress','Avoid cold water on skin and ice packs','Ask provider about medicines like hydroxyurea, L-glutamine, or crizanlizumab (Adakveo)'],
+    followUp: 'Follow up with your provider after a pain episode to review how medicines worked and update your Pain Action Plan. Make sure you do not run out of pain medicine — ask about prescriptions in advance.',
+    when911: false,
+  },
+  {
+    id: 'splenic_sequestration', name: 'Splenic Sequestration', severity: 'emergency', icon: ArrowDownToLine, implemented: false,
+    tagline: 'One of the most common causes of death in young children with SCD',
+    symptoms: ['Suddenly enlarged, hard spleen (swollen belly on the left side)','Pale lips, gums, or nails','Fast breathing','Fast heartbeat','Weakness','Not wanting to play or eat normally'],
+    doNow: ['Feel the spleen as your care team taught you','Call the clinic or go to the ER immediately','Call 911 if your child is very limp, pale, or not responding'],
+    when911: true,
+  },
+  {
+    id: 'aplastic_crisis', name: 'Aplastic Crisis', severity: 'high', icon: Droplets, implemented: false,
+    tagline: 'Body temporarily stops making red blood cells',
+    symptoms: ['Pale lips, gums, or nails','Extreme tiredness or sleepiness','Fast heartbeat','Headache','Shortness of breath','Irritability'],
+    doNow: ['Call the Sickle Cell Disease Clinic right away','A blood transfusion may be needed','Often caused by Parvovirus B19 — isolate from pregnant women and immunocompromised people'],
+    when911: false,
+  },
+  {
+    id: 'anemia', name: 'Anemia', severity: 'moderate', icon: Gauge, implemented: false,
+    tagline: 'Low red blood cell count — common in SCD',
+    symptoms: ['Pale lips, gums, or nails','Weakness','Unusual tiredness','Headache','Less appetite','Irritability'],
+    doNow: ['Call the Sickle Cell Disease Clinic right away'],
+    when911: false,
+  },
+  {
+    id: 'avascular_necrosis', name: 'Avascular Necrosis (AVN)', severity: 'moderate', icon: Bone, implemented: false,
+    tagline: 'Bone damage from poor blood supply — often affects hips and shoulders',
+    symptoms: ['Joint pain in hips, shoulders, or spine','Swelling, warmth, tenderness','Stiffness in the affected joint','Limping when walking','Pain worsens with walking or climbing stairs'],
+    doNow: ['Contact your child\'s SCD provider. Treatment works best when started early.'],
+    when911: false,
+  },
+  {
+    id: 'iron_overload', name: 'Iron Overload', severity: 'moderate', icon: Scale, implemented: false,
+    tagline: 'A risk for children receiving frequent blood transfusions',
+    symptoms: ['Weight loss','Fatigue','Bronze or gray skin color','Joint pain','Stunted growth','Delayed puberty'],
+    doNow: ['Ask your provider about ferritin levels at every visit'],
+    when911: false,
+  },
+  {
+    id: 'jaundice_gallstones', name: 'Jaundice & Gallstones', severity: 'moderate', icon: Droplet, implemented: false,
+    tagline: 'Yellow eyes or skin; belly pain after eating',
+    symptoms: ['Yellow color of eyes or skin','Sharp pain in upper right belly, worse after fatty foods','Nausea or vomiting','Fever','Weakness'],
+    doNow: ['Call the Sickle Cell Disease Clinic. Fever = go to ER immediately.'],
+    when911: false,
+  },
+  {
+    id: 'chronic_pain', name: 'Chronic Pain', severity: 'moderate', icon: Activity, implemented: false,
+    tagline: 'Long-term pain that requires a specialized management plan',
+    symptoms: ['Pain every day','Pain that does not fully go away between episodes'],
+    doNow: ['Work with your SCD provider on a chronic pain management plan'],
+    when911: false,
+  },
+  {
+    id: 'kidney_problems', name: 'Kidney Problems', severity: 'moderate', icon: Filter, implemented: false,
+    tagline: 'SCD can slowly damage kidneys over time — often no early symptoms',
+    symptoms: ['Usually no symptoms in early stages','High blood pressure','Protein in urine','Blood in urine (red or dark urine)'],
+    doNow: ['Call clinic right away if you see blood in your child\'s urine'],
+    when911: false,
+  },
+  {
+    id: 'priapism', name: 'Priapism', severity: 'high', icon: AlertTriangle, implemented: false,
+    tagline: 'Painful, prolonged erection — needs prompt treatment',
+    symptoms: ['Painful erection lasting longer than expected','Often happens at night or early morning','Can occur as young as age 5'],
+    doNow: ['Give pain medicine','Take a warm shower or bath','Drink plenty of fluids','If lasting more than 2 hours — call clinic or go to ER immediately'],
+    when911: false,
+  },
+  {
+    id: 'pulmonary_hypertension', name: 'Pulmonary Hypertension', severity: 'moderate', icon: Heart, implemented: false,
+    tagline: 'High blood pressure in the lung\'s blood vessels',
+    symptoms: ['Dizziness','Trouble breathing','Fatigue','Chest pain'],
+    doNow: ['Your child should have an echocardiogram (heart ultrasound) by age 10'],
+    when911: false,
+  },
+  {
+    id: 'retinopathy', name: 'Retinopathy (Eye problems)', severity: 'moderate', icon: Eye, implemented: false,
+    tagline: 'SCD can damage the retina — schedule yearly eye exams from age 9–10',
+    symptoms: ['Floaters or dark shadows in vision','Blurred vision','Sudden loss of vision','Eye pain','Early stages may have NO symptoms'],
+    doNow: ['Call doctor right away for any vision changes','If you cannot reach an eye doctor, go to the nearest ED'],
+    when911: false,
+  },
+  {
+    id: 'hepatic_sequestration', name: 'Hepatic Sequestration', severity: 'high', icon: BadgeAlert, implemented: false,
+    tagline: 'Red blood cells become trapped in the liver',
+    symptoms: ['Pale skin','Belly pain','Yellow eyes (jaundice)','Nausea and vomiting'],
+    doNow: ['Your child needs to be seen right away. Call clinic or go to ER immediately.'],
+    when911: false,
+  },
+];
+
+const TESTS = [
+  { id:'tcd',    abbr:'TCD',  name:'Transcranial doppler (TCD)',     icon:Brain,      color:C.emergency,
+    who:'Children with HbSS or HbS Beta-0 Thalassemia, ages 2–16', frequency:'At least once per year', prep:'No special prep needed. Your child may eat, drink, and take medicine normally.',
+    description:'A brain ultrasound that measures blood flow speed in major brain vessels. Identifies children at higher risk for stroke before it happens. Safe, painless, takes 30–45 minutes. Your child stays awake but must lie still.' },
+  { id:'echo',   abbr:'Echo', name:'Echocardiogram',                  icon:Heart,      color:C.primary,
+    who:'All children with SCD', frequency:'At age 10, and again before transfer to adult care', prep:'No prep needed.',
+    description:'Uses sound waves to take pictures of the heart. Warm gel is placed on the chest and a wand takes pictures. Painless and takes about 30–45 minutes. Results are reviewed by a cardiologist.' },
+  { id:'mri',    abbr:'MRI',  name:'MRI',                             icon:Brain,      color:C.purple,
+    who:'As needed based on symptoms or abnormal TCD results', frequency:'As ordered by your provider', prep:'Children who need sedation must not eat beforehand. Ask your team for specific instructions.',
+    description:'Uses a large magnet, radio waves, and a computer to take detailed pictures of the brain, belly, joints, and more. Looks like a tunnel and makes a loud noise — but does not hurt. Children who cannot stay still may need sedation.' },
+  { id:'us',     abbr:'US',   name:'Abdominal ultrasound',            icon:Eye,        color:C.teal,
+    who:'Children with belly pain, swollen belly, jaundice, or nausea', frequency:'As needed', prep:'Child must not eat or drink for at least 4 hours before the test.',
+    description:'Looks for problems in the belly including gallstones, enlarged spleen or liver, and damaged tissue. Uses sound waves and is not painful.' },
+  { id:'pft',    abbr:'PFT',  name:'Pulmonary function test (PFT)',   icon:Wind,       color:C.high,
+    who:'Children over 5 with lung problems (ACS, asthma, low oxygen)', frequency:'As needed', prep:'No prep needed.',
+    description:'Checks how well your child\'s lungs work. Your child breathes through a mouthpiece in different ways. Takes 15–20 minutes. Not painful, no blood work or shots.' },
+  { id:'labs',   abbr:'Labs', name:'Blood tests (CBC)',               icon:Droplets,   color:C.primary,
+    who:'All children with SCD', frequency:'At every clinic visit', prep:'No prep needed.',
+    description:'A complete blood count (CBC) is done at every visit. Values outside the general normal range are common in SCD — it is important to know your child\'s own personal baseline numbers.' },
+];
+
+// ─── Shared UI components ────────────────────────────────────
+function Badge({ severity }) {
+  const s = SEV[severity] || SEV.moderate;
+  return (
+    <span style={{ background: s.light, color: s.color, border: `1px solid ${s.border}`,
+      fontSize: 10, fontWeight: 700, letterSpacing: '0.07em', padding: '2px 8px',
+      borderRadius: 4, textTransform: 'uppercase', whiteSpace: 'nowrap' }}>
+      {s.label}
+    </span>
+  );
+}
+
+function Header({ title, subtitle, onBack, canGoBack, color = C.primary, onEmergency, children }) {
+  return (
+    <div style={{ background: color, padding: '16px 20px 20px', display: 'flex',
+      alignItems: 'flex-start', gap: 12, position: 'sticky', top: 0, zIndex: 10 }}>
+      {onBack && canGoBack && (
+        <button onClick={onBack} aria-label="Go back" style={{ background: 'rgba(255,255,255,0.18)',
+          border: 'none', borderRadius: 8, width: 36, height: 36, display: 'flex', alignItems: 'center',
+          justifyContent: 'center', cursor: 'pointer', color: 'white', flexShrink: 0, marginTop: 2 }}>
+          <ChevronLeft size={20} />
+        </button>
+      )}
+      <div style={{ flex: 1 }}>
+        {subtitle && <p style={{ color:'rgba(255,255,255,0.65)', fontSize:11, fontWeight:700,
+          letterSpacing:'0.08em', textTransform:'uppercase', margin:'0 0 2px' }}>{subtitle}</p>}
+        <h1 style={{ color:'white', fontSize:20, fontWeight:700, margin:0, lineHeight:1.2 }}>{title}</h1>
+      </div>
+      {onEmergency && <EmergencyAccess nav={onEmergency} />}
+      {children}
+    </div>
+  );
+}
+
+function Label({ children }) {
+  return <p style={{ fontSize:11, fontWeight:700, letterSpacing:'0.08em', textTransform:'uppercase',
+    color:C.textMuted, margin:'0 0 10px' }}>{children}</p>;
+}
+
+function Card({ children, style }) {
+  return <div style={{ background:C.surface, borderRadius:14, border:`1px solid ${C.border}`, ...style }}>{children}</div>;
+}
+
+function Row({ icon: Icon, iconColor = C.textMuted, children, last }) {
+  return (
+    <div style={{ padding:'12px 16px', borderBottom: last ? 'none' : `1px solid ${C.border}`,
+      display:'flex', gap:12, alignItems:'flex-start' }}>
+      {Icon && <Icon size={15} color={iconColor} style={{ flexShrink:0, marginTop:2 }} />}
+      <div style={{ flex:1 }}>{children}</div>
+    </div>
+  );
+}
+
+// Tappable phone number — always a real tel: link so a caregiver never has to
+// dial manually, especially in an emergency.
+function CallButton({ phone, color, size = 17 }) {
+  return (
+    <a href={`tel:${phone.replace(/[^0-9+]/g, '')}`} style={{ color, fontWeight: 800,
+      fontSize: size, letterSpacing: '-0.01em', textDecoration: 'none', display:'inline-flex',
+      alignItems:'center', gap:6 }}>
+      <Phone size={Math.round(size*0.7)} />
+      {phone}
+    </a>
+  );
+}
+
+// Small persistent shortcut so emergency info is reachable from any screen,
+// not just the Home banner.
+function EmergencyAccess({ nav }) {
+  return (
+    <button onClick={() => nav('emergency')} aria-label="Emergency reference"
+      style={{ background: 'rgba(255,255,255,0.18)', border: 'none', borderRadius: 8,
+        width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+        cursor: 'pointer', color: 'white', flexShrink: 0, marginTop: 2 }}>
+      <AlertTriangle size={18} />
+    </button>
+  );
+}
+
+// ─── Home screen ─────────────────────────────────────────────
+function HomeScreen({ nav, saved }) {
+  const savedItems = COMPLICATIONS.filter(c => saved?.has(c.id));
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <div style={{ background:`linear-gradient(160deg, ${C.primaryDark} 0%, ${C.primary} 100%)`,
+        padding:'24px 20px 32px' }}>
+        <p style={{ color:'rgba(255,255,255,0.55)', fontSize:11, fontWeight:700, letterSpacing:'0.1em',
+          textTransform:'uppercase', margin:'0 0 4px' }}>Children's Healthcare of Atlanta</p>
+        <h1 style={{ color:'white', fontSize:24, fontWeight:800, margin:'0 0 2px', lineHeight:1.1 }}>
+          Sickle Cell Disease</h1>
+        <p style={{ color:'rgba(255,255,255,0.75)', fontSize:15, margin:0 }}>Handbook for patients & families</p>
+      </div>
+
+      {/* Emergency banner — floats up over the header */}
+      <div style={{ margin:'0 16px', marginTop:-18 }}>
+        <button onClick={() => nav('emergency')} style={{ width:'100%', background:C.emergency,
+          border:'none', borderRadius:14, padding:'14px 18px', display:'flex', alignItems:'center',
+          gap:14, cursor:'pointer', textAlign:'left',
+          boxShadow:`0 4px 20px rgba(196,30,58,0.3)` }}>
+          <div style={{ width:42, height:42, background:'rgba(255,255,255,0.18)', borderRadius:12,
+            display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+            <AlertTriangle size={22} color="white" />
+          </div>
+          <div style={{ flex:1 }}>
+            <p style={{ color:'white', fontWeight:800, fontSize:15, margin:'0 0 2px' }}>Emergency quick reference</p>
+            <p style={{ color:'rgba(255,255,255,0.78)', fontSize:12, margin:0 }}>
+              Fever ≥101°F · stroke signs · when to call 911</p>
+          </div>
+          <ChevronRight size={18} color="rgba(255,255,255,0.6)" />
+        </button>
+      </div>
+
+      <div style={{ padding:'20px 16px 0' }}>
+        {/* Saved replaces the old static quick-access grid, which just mirrored
+            the section list below. This surfaces what's actually relevant to
+            this family instead of repeating the same four destinations twice. */}
+        <Label>Saved for quick access</Label>
+        {savedItems.length > 0 ? (
+          <div style={{ display:'flex', flexDirection:'column', gap:8, marginBottom:20 }}>
+            {savedItems.map(comp => {
+              const s = SEV[comp.severity] || SEV.moderate;
+              const Icon = comp.icon;
+              return (
+                <button key={comp.id} onClick={() => nav('complication_detail', { complication:comp })}
+                  style={{ background:C.surface, border:`1px solid ${C.border}`, borderLeft:`4px solid ${s.color}`,
+                    borderRadius:14, padding:'12px 16px', display:'flex', alignItems:'center',
+                    gap:12, cursor:'pointer', textAlign:'left' }}>
+                  <div style={{ width:34, height:34, background:s.light, borderRadius:9,
+                    display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                    <Icon size={16} color={s.color} />
+                  </div>
+                  <span style={{ flex:1, fontSize:13, fontWeight:700, color:C.text }}>{comp.name}</span>
+                  <ChevronRight size={15} color={C.textMuted} />
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <button onClick={() => nav('complications')} style={{ width:'100%', background:C.surface,
+            border:`1px dashed ${C.border}`, borderRadius:14, padding:'16px', cursor:'pointer',
+            textAlign:'left', marginBottom:20, display:'flex', alignItems:'center', gap:12 }}>
+            <Bookmark size={18} color={C.textMuted} style={{ flexShrink:0 }} />
+            <span style={{ fontSize:13, color:C.textMuted, lineHeight:1.4 }}>
+              Bookmark a complication that's relevant to your child to find it here fast.</span>
+          </button>
+        )}
+
+        <Label>All sections</Label>
+        <Card>
+          {[
+            { label:'About sickle cell disease', sub:'What it is, types, genetics',          icon:BookOpen,   color:C.primary, screen:'about'         },
+            { label:'Complications',              sub:`${COMPLICATIONS.length} conditions explained`, icon:Activity,   color:C.high,   screen:'complications' },
+            { label:'Tests & procedures',         sub:'TCD, echo, MRI, blood tests & more',  icon:Stethoscope,color:C.purple, screen:'tests'         },
+            { label:'Clinic information',         sub:'Locations, hours, visit schedule',     icon:MapPin,     color:C.teal,   screen:'clinic'        },
+            { label:'Resources',                  sub:'Support programs, websites, finances', icon:Star,       color:C.moderate,screen:'resources'     },
+          ].map(({ label, sub, icon:Icon, color, screen }, i, arr) => (
+            <button key={screen} onClick={() => nav(screen)} style={{ width:'100%', background:'none',
+              border:'none', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+              padding:'14px 16px', display:'flex', alignItems:'center', gap:14,
+              cursor:'pointer', textAlign:'left' }}>
+              <div style={{ width:36, height:36, background:`${color}18`, borderRadius:10,
+                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <Icon size={17} color={color} />
+              </div>
+              <div style={{ flex:1 }}>
+                <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 1px' }}>{label}</p>
+                <p style={{ fontSize:12, color:C.textMuted, margin:0 }}>{sub}</p>
+              </div>
+              <ChevronRight size={16} color={C.textMuted} />
+            </button>
+          ))}
+        </Card>
+
+        <p style={{ fontSize:11, color:C.textMuted, textAlign:'center', lineHeight:1.6,
+          margin:'16px 0 24px', padding:'12px 14px', background:C.surface, borderRadius:10,
+          border:`1px solid ${C.border}` }}>
+          This handbook supports but does not replace instructions from your child's care team.
+          In an emergency, call 911 or go to the nearest ED.
+        </p>
+      </div>
+    </div>
+  );
+}
+
+// ─── Emergency screen ────────────────────────────────────────
+function EmergencyScreen({ goBack, canGoBack }) {
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="Emergency reference" subtitle="Always available" onBack={goBack} canGoBack={canGoBack} color={C.emergency} />
+
+      <div style={{ padding:16 }}>
+        {/* Fever threshold — the signature big number */}
+        <div style={{ background:C.emergencyLight, border:`2px solid ${C.emergency}`, borderRadius:16,
+          padding:'20px 20px 16px', marginBottom:16, textAlign:'center' }}>
+          <Thermometer size={28} color={C.emergency} style={{ marginBottom:8 }} />
+          <p style={{ fontSize:11, fontWeight:700, color:C.emergency, letterSpacing:'0.08em',
+            textTransform:'uppercase', margin:'0 0 4px' }}>Fever threshold</p>
+          <p style={{ fontSize:64, fontWeight:900, color:C.emergency, margin:'0', lineHeight:1,
+            letterSpacing:'-0.02em' }}>101°F</p>
+          <p style={{ fontSize:14, color:C.text, fontWeight:600, margin:'8px 0 4px', lineHeight:1.4 }}>
+            At or above this temperature is always a medical emergency</p>
+          <p style={{ fontSize:12, color:C.textBody, margin:0, lineHeight:1.55 }}>
+            Do NOT give acetaminophen or ibuprofen before being evaluated — it masks the fever.
+            Call the clinic or go to the ER immediately.</p>
+        </div>
+
+        {/* Call 911 situations */}
+        <div style={{ background:'#1C2B3A', borderRadius:16, padding:'18px', marginBottom:16 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:12 }}>
+            <AlertTriangle size={19} color="#FF7070" />
+            <p style={{ fontSize:13, fontWeight:800, color:'white', margin:0,
+              letterSpacing:'0.05em', textTransform:'uppercase' }}>Call 911 immediately</p>
+          </div>
+          {['Stroke signs (slurred speech, one-sided weakness, seizures)',
+            'Child is very limp, pale, or not responding',
+            'Spleen suddenly enlarged — child in distress',
+            'Trouble breathing that is getting worse',
+            'Loss of consciousness',
+          ].map((item, i) => (
+            <div key={i} style={{ display:'flex', gap:10, marginBottom:8 }}>
+              <span style={{ color:'#FF7070', fontSize:16, lineHeight:'20px', flexShrink:0 }}>→</span>
+              <p style={{ color:'rgba(255,255,255,0.85)', fontSize:13, margin:0, lineHeight:1.4 }}>{item}</p>
+            </div>
+          ))}
+          <a href="tel:911" style={{ marginTop:12, display:'flex', alignItems:'center', justifyContent:'center',
+            gap:8, background:'#FF7070', color:'#1C2B3A', fontWeight:800, fontSize:15, padding:'12px 0',
+            borderRadius:10, textDecoration:'none' }}>
+            <Phone size={16} /> Call 911
+          </a>
+        </div>
+
+        {/* Clinic numbers */}
+        <Label>Clinic phone numbers</Label>
+        {[
+          { name:'Arthur M. Blank Hospital',  phone:'404-785-1200', hours:'Mon–Fri 8am–5pm · same number after hours & weekends' },
+          { name:'Hughes Spalding',           phone:'404-785-9800', hours:'Mon, Wed, Thu 8am–5pm · same number after hours & weekends' },
+        ].map(({ name, phone, hours }, i) => (
+          <Card key={i} style={{ padding:16, marginBottom:10 }}>
+            <p style={{ fontSize:13, fontWeight:700, color:C.text, margin:'0 0 4px' }}>{name}</p>
+            <div style={{ margin:'0 0 4px' }}><CallButton phone={phone} color={C.teal} size={24} /></div>
+            <p style={{ fontSize:11, color:C.textMuted, margin:0 }}>{hours}</p>
+          </Card>
+        ))}
+
+        {/* ER vs clinic guidance */}
+        <div style={{ marginTop:16 }}>
+          <Label>Know when to go</Label>
+          <Card style={{ overflow:'hidden', marginBottom:16 }}>
+            {[
+              { label:'Go to ER immediately', items:['Fever 101°F or higher','Trouble breathing','Stroke symptoms','Severe pain not controlled at home'], color:C.emergency },
+              { label:'Call clinic first',    items:['Pain manageable at home','Blood in urine','Enlarged spleen (stable)','Vision changes'],               color:C.high },
+            ].map(({ label, items, color }, i) => (
+              <div key={i} style={{ padding:'14px 16px', borderBottom: i===0 ? `1px solid ${C.border}` : 'none',
+                borderLeft:`4px solid ${color}`, borderRadius: i===0 ? 0 : 0 }}>
+                <p style={{ fontSize:11, fontWeight:800, color:color, textTransform:'uppercase',
+                  letterSpacing:'0.06em', margin:'0 0 8px' }}>{label}</p>
+                {items.map((item, j) => (
+                  <div key={j} style={{ display:'flex', gap:8, marginBottom:4 }}>
+                    <span style={{ color:color, fontSize:14, lineHeight:'18px' }}>•</span>
+                    <p style={{ fontSize:13, color:C.textBody, margin:0 }}>{item}</p>
+                  </div>
+                ))}
+              </div>
+            ))}
+          </Card>
+        </div>
+
+        {/* Always tell the ER */}
+        <div style={{ background:C.primaryLight, borderRadius:12, padding:'14px 16px',
+          border:`1px solid ${C.primaryBorder}`, marginBottom:24 }}>
+          <p style={{ fontSize:11, fontWeight:800, color:C.primary, textTransform:'uppercase',
+            letterSpacing:'0.07em', margin:'0 0 6px' }}>Always tell the ER staff</p>
+          <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.55 }}>
+            Your child has <strong>sickle cell disease</strong> · which clinic they visit ·
+            all medicines they take · any allergies
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── About SCD ───────────────────────────────────────────────
+function AboutScreen({ goBack, canGoBack, nav }) {
+  const [expanded, setExpanded] = useState(null);
+
+  const types = [
+    { id:'hbss', abbr:'SS', name:'Hemoglobin SS (HbSS)',
+      body:'The most severe form. A child inherits two abnormal sickle genes (S+S), one from each parent. Sometimes called sickle cell anemia.',
+      note:'Some children keep fetal hemoglobin ("baby hemoglobin") which can reduce severity. Very high fetal hemoglobin may indicate a milder form called S-HPFH.' },
+    { id:'hbsc', abbr:'SC', name:'Hemoglobin SC (HbSC)',
+      body:'A child inherits an S gene and a C gene. Children with HbSC may have moderate to severe problems.',
+      note:'Symptoms may not be as severe until age 10–20. Higher risk for eye, spleen, and bone problems.' },
+    { id:'sbetaplus', abbr:'Sβ+', name:'HbS Beta+ Thalassemia',
+      body:'A small amount of normal hemoglobin A1 is present, which provides some protection. Often results in milder disease.',
+      note:'Children with Sβ+ Thalassemia have reduced but not eliminated SCD symptoms.' },
+    { id:'sbetazero', abbr:'Sβ0', name:'HbS Beta-0 Thalassemia',
+      body:'No normal hemoglobin A1 is present. Often results in more severe problems — similar in severity to HbSS.',
+      note:'Children with Sβ0 Thalassemia have higher hemoglobin A2 and S values.' },
+  ];
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="About sickle cell disease" subtitle="Education" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={C.primary} />
+      <div style={{ padding:16 }}>
+
+        <Label>What is sickle cell disease?</Label>
+        <Card style={{ padding:16, marginBottom:16 }}>
+          <p style={{ fontSize:14, color:C.textBody, lineHeight:1.65, margin:'0 0 14px' }}>
+            Sickle cell disease (SCD) is a blood disorder that affects red blood cells (RBCs).
+            RBCs contain a protein called <strong>hemoglobin</strong> that carries oxygen from
+            the lungs to all parts of the body.
+          </p>
+          <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12,
+            background:C.bg, borderRadius:10, padding:14, marginBottom:14 }}>
+            <div style={{ textAlign:'center' }}>
+              <div style={{ width:50, height:50, borderRadius:'50%', background:'#DDEEFF',
+                margin:'0 auto 8px', display:'flex', alignItems:'center',
+                justifyContent:'center', fontSize:24 }}>🔵</div>
+              <p style={{ fontSize:12, fontWeight:700, color:C.primary, margin:'0 0 4px' }}>Normal RBC</p>
+              <p style={{ fontSize:11, color:C.textBody, margin:0, lineHeight:1.4 }}>
+                Round and smooth — flows easily through blood vessels</p>
+            </div>
+            <div style={{ textAlign:'center' }}>
+              <div style={{ width:50, height:50, borderRadius:'50%', background:C.emergencyLight,
+                margin:'0 auto 8px', display:'flex', alignItems:'center',
+                justifyContent:'center', fontSize:24 }}>🌙</div>
+              <p style={{ fontSize:12, fontWeight:700, color:C.emergency, margin:'0 0 4px' }}>Sickle RBC</p>
+              <p style={{ fontSize:11, color:C.textBody, margin:0, lineHeight:1.4 }}>
+                Banana-shaped — hard, sticky, blocks blood flow</p>
+            </div>
+          </div>
+          <p style={{ fontSize:14, color:C.textBody, lineHeight:1.65, margin:0 }}>
+            Sickle cells live only about <strong>20 days</strong> compared to 120 days for
+            normal RBCs — causing anemia. They also clump together and block blood vessels,
+            cutting off oxygen to organs and causing pain or damage.
+          </p>
+        </Card>
+
+        <Label>How it causes problems</Label>
+        <Card style={{ overflow:'hidden', marginBottom:16 }}>
+          {[
+            { e:'🩸', t:'Blocked blood vessels', d:'Sickle cells clump and block vessels, cutting off oxygen. This causes sudden pain episodes or organ damage over time.' },
+            { e:'😴', t:'Anemia',                d:'With only ~20-day lifespan vs. 120 for normal RBCs, the body cannot keep up, causing low RBC count — leading to fatigue and weakness.' },
+            { e:'🦠', t:'Higher infection risk', d:'The spleen, which helps fight infection, is damaged by sickle cells early in life. Children with SCD get infections more easily and they can be severe.' },
+          ].map(({ e, t, d }, i, arr) => (
+            <div key={i} style={{ padding:'14px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+              display:'flex', gap:12 }}>
+              <span style={{ fontSize:20, flexShrink:0, marginTop:2 }}>{e}</span>
+              <div>
+                <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 4px' }}>{t}</p>
+                <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{d}</p>
+              </div>
+            </div>
+          ))}
+        </Card>
+
+        <Label>The 4 most common types</Label>
+        <p style={{ fontSize:13, color:C.textBody, margin:'0 0 12px', lineHeight:1.5 }}>
+          Each type is caused by different genes and can cause different problems.
+          Tap to expand.</p>
+        {types.map(({ id, abbr, name, body, note }) => (
+          <div key={id} style={{ marginBottom:8, background:C.surface, borderRadius:14,
+            border:`1px solid ${expanded===id ? C.primary : C.border}`, overflow:'hidden' }}>
+            <button onClick={() => setExpanded(expanded===id ? null : id)} style={{ width:'100%',
+              background:'none', border:'none', padding:'14px 16px', display:'flex',
+              alignItems:'center', gap:12, cursor:'pointer', textAlign:'left' }}>
+              <div style={{ width:40, height:40, background:C.primaryLight, borderRadius:10,
+                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
+                fontWeight:800, fontSize:11, color:C.primary }}>{abbr}</div>
+              <p style={{ flex:1, fontSize:14, fontWeight:700, color:C.text, margin:0 }}>{name}</p>
+              <ChevronRight size={16} color={C.textMuted}
+                style={{ transform: expanded===id ? 'rotate(90deg)' : 'none', transition:'transform 0.2s' }} />
+            </button>
+            {expanded===id && (
+              <div style={{ padding:'0 16px 16px', borderTop:`1px solid ${C.border}` }}>
+                <p style={{ fontSize:13, color:C.textBody, lineHeight:1.65, margin:'12px 0 8px' }}>{body}</p>
+                <div style={{ background:C.primaryLight, borderRadius:8, padding:'10px 12px' }}>
+                  <p style={{ fontSize:12, color:C.primary, margin:0, lineHeight:1.5 }}>{note}</p>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+
+        <div style={{ marginTop:20 }}>
+          <Label>Newborn screening — 5 steps</Label>
+          {[
+            { n:1, t:'Blood test at birth',         d:'All babies in the US are screened for SCD using a newborn metabolic screening.' },
+            { n:2, t:'Results sent in ~6 weeks',    d:'Results go to the state health department, your baby\'s doctor, and the Sickle Cell Foundation of Georgia.' },
+            { n:3, t:'Referral to SCD clinic',      d:'Your provider reviews results and refers your baby to the Sickle Cell Disease Clinic for more testing.' },
+            { n:4, t:'Confirmatory blood tests',    d:'Tests at your first clinic visit include hemoglobin electrophoresis, complete blood count, and reticulocyte count.' },
+            { n:5, t:'Provider discussion',         d:'Your child\'s SCD provider will discuss all results with you and answer your questions.' },
+          ].map(({ n, t, d }, i) => (
+            <div key={i} style={{ display:'flex', gap:14, background:C.surface, borderRadius:12,
+              padding:'14px 16px', marginBottom:8, border:`1px solid ${C.border}` }}>
+              <div style={{ width:32, height:32, background:C.primary, borderRadius:'50%',
+                display:'flex', alignItems:'center', justifyContent:'center', color:'white',
+                fontWeight:800, fontSize:14, flexShrink:0 }}>{n}</div>
+              <div>
+                <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 4px' }}>{t}</p>
+                <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{d}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div style={{ marginTop:20, marginBottom:24 }}>
+          <Label>Things you can do to help your child</Label>
+          <Card style={{ overflow:'hidden' }}>
+            {[
+              { e:'💊', t:'Give penicillin twice daily to help prevent serious infections' },
+              { e:'💉', t:'Keep all vaccines up to date, including the flu shot every year' },
+              { e:'💧', t:'Make sure your child drinks lots of fluids every day' },
+              { e:'🏥', t:'Take your child to all scheduled clinic visits — even when they feel well' },
+              { e:'🤲', t:'Wash hands often — at least 20 seconds with soap and water' },
+              { e:'📚', t:'Learn about SCD symptoms, treatment, and complications' },
+            ].map(({ e, t }, i, arr) => (
+              <div key={i} style={{ padding:'12px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+                display:'flex', gap:12 }}>
+                <span style={{ fontSize:17 }}>{e}</span>
+                <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{t}</p>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Complications list ──────────────────────────────────────
+function ComplicationsScreen({ nav, goBack, canGoBack, saved, toggleSaved }) {
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState('all');
+
+  const sevOrder = { emergency:0, high:1, moderate:2 };
+  const shown = COMPLICATIONS
+    .filter(c => {
+      const q = query.toLowerCase();
+      return (!q || c.name.toLowerCase().includes(q) || c.tagline.toLowerCase().includes(q)) &&
+             (filter==='all' || c.severity===filter);
+    })
+    .sort((a,b) => sevOrder[a.severity] - sevOrder[b.severity]);
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="Complications" subtitle="SCD problems" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={C.high} />
+
+      <div style={{ background:C.surface, borderBottom:`1px solid ${C.border}`, padding:'12px 16px' }}>
+        <div style={{ background:C.bg, borderRadius:10, padding:'10px 14px', display:'flex',
+          alignItems:'center', gap:10, border:`1px solid ${C.border}` }}>
+          <Search size={16} color={C.textMuted} />
+          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search complications..."
+            style={{ border:'none', background:'none', outline:'none', fontSize:14, color:C.text, flex:1 }} />
+          {query && <button onClick={()=>setQuery('')} style={{ border:'none', background:'none',
+            cursor:'pointer', color:C.textMuted, display:'flex' }}><X size={15} /></button>}
+        </div>
+        <div style={{ display:'flex', gap:8, marginTop:10, overflowX:'auto', paddingBottom:2 }}>
+          {[{l:'All',v:'all'},
+            {l:`🚨 ${SEV.emergency.filterLabel}`,v:'emergency'},
+            {l:`⚠️ ${SEV.high.filterLabel}`,v:'high'},
+            {l:`📋 ${SEV.moderate.filterLabel}`,v:'moderate'}]
+            .map(({ l, v }) => (
+            <button key={v} onClick={()=>setFilter(v)} style={{ padding:'6px 14px', borderRadius:20, cursor:'pointer',
+              border:`1px solid ${filter===v ? C.high : C.border}`, whiteSpace:'nowrap',
+              background: filter===v ? C.highLight : C.surface,
+              color: filter===v ? C.high : C.textMuted,
+              fontSize:12, fontWeight:600 }}>{l}</button>
+          ))}
+        </div>
+        <p style={{ fontSize:11, color:C.textMuted, margin:'10px 0 0', lineHeight:1.5 }}>
+          The colored stripe on each card shows urgency:{' '}
+          <span style={{ color:C.emergency, fontWeight:700 }}>red</span> = call 911 or go to the ER,{' '}
+          <span style={{ color:C.high, fontWeight:700 }}>orange</span> = call the clinic,{' '}
+          <span style={{ color:C.moderate, fontWeight:700 }}>amber</span> = bring up at the next visit.
+        </p>
+      </div>
+
+      <div style={{ padding:'12px 16px', display:'flex', flexDirection:'column', gap:8 }}>
+        {shown.map(comp => {
+          const s = SEV[comp.severity] || SEV.moderate;
+          const Icon = comp.icon;
+          const isSaved = saved?.has(comp.id);
+          return (
+            <div key={comp.id} style={{ background:C.surface, border:`1px solid ${C.border}`, borderLeft:`4px solid ${s.color}`,
+                borderRadius:14, padding:'14px 16px', display:'flex', alignItems:'center', gap:14 }}>
+              <button onClick={() => nav('complication_detail', { complication:comp })} style={{ background:'none',
+                border:'none', cursor:'pointer', padding:0, display:'flex', alignItems:'center', gap:14, flex:1,
+                textAlign:'left', minWidth:0 }}>
+                <div style={{ width:40, height:40, background:s.light, borderRadius:10,
+                  display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                  <Icon size={18} color={s.color} />
+                </div>
+                <div style={{ flex:1, minWidth:0 }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:3, flexWrap:'wrap' }}>
+                    <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:0 }}>{comp.name}</p>
+                    {comp.implemented && (
+                      <span style={{ background:C.tealLight, color:C.teal, fontSize:9, fontWeight:700,
+                        padding:'2px 6px', borderRadius:4, letterSpacing:'0.06em' }}>Full info</span>
+                    )}
+                  </div>
+                  <p style={{ fontSize:12, color:C.textMuted, margin:'0 0 6px', lineHeight:1.3 }}>{comp.tagline}</p>
+                  <Badge severity={comp.severity} />
+                </div>
+              </button>
+              <button onClick={() => toggleSaved(comp.id)} aria-label={isSaved ? 'Remove from saved' : 'Save for quick access'}
+                style={{ background:'none', border:'none', cursor:'pointer', padding:4, flexShrink:0, display:'flex' }}>
+                {isSaved ? <BookmarkCheck size={18} color={C.primary} /> : <Bookmark size={18} color={C.textMuted} />}
+              </button>
+            </div>
+          );
+        })}
+        {shown.length===0 && (
+          <div style={{ textAlign:'center', padding:'40px 20px' }}>
+            <Search size={22} color={C.textMuted} style={{ marginBottom:10 }} />
+            <p style={{ fontSize:14, color:C.textMuted, margin:'0 0 14px' }}>No complications match your search.</p>
+            <button onClick={() => { setQuery(''); setFilter('all'); }} style={{ background:C.surface,
+              border:`1px solid ${C.border}`, borderRadius:10, padding:'8px 16px', fontSize:13,
+              fontWeight:700, color:C.primary, cursor:'pointer' }}>
+              Clear search & filters
+            </button>
+          </div>
+        )}
+        <div style={{ height:24 }} />
+      </div>
+    </div>
+  );
+}
+
+// ─── Complication detail ─────────────────────────────────────
+function ComplicationDetailScreen({ complication:comp, goBack, canGoBack, nav, saved, toggleSaved }) {
+  const s = SEV[comp.severity] || SEV.moderate;
+  const Icon = comp.icon;
+  const isSaved = saved?.has(comp.id);
+
+  const SaveButton = () => (
+    <button onClick={() => toggleSaved(comp.id)} aria-label={isSaved ? 'Remove from saved' : 'Save for quick access'}
+      style={{ background: 'rgba(255,255,255,0.18)', border: 'none', borderRadius: 8, width: 36, height: 36,
+        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', color: 'white',
+        flexShrink: 0, marginTop: 2 }}>
+      {isSaved ? <BookmarkCheck size={18} /> : <Bookmark size={18} />}
+    </button>
+  );
+
+  const SymptomList = () => (
+    <>
+      <Label>Symptoms</Label>
+      <Card style={{ overflow:'hidden', marginBottom:16 }}>
+        {comp.symptoms.map((sym, i, arr) => (
+          <div key={i} style={{ padding:'12px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+            display:'flex', gap:12, alignItems:'flex-start' }}>
+            <div style={{ width:20, height:20, borderRadius:'50%', background:s.light,
+              border:`1.5px solid ${s.border}`, display:'flex', alignItems:'center',
+              justifyContent:'center', flexShrink:0, marginTop:1 }}>
+              <div style={{ width:6, height:6, borderRadius:'50%', background:s.color }} />
+            </div>
+            <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{sym}</p>
+          </div>
+        ))}
+      </Card>
+    </>
+  );
+
+  const DoNowSection = () => (
+    <>
+      <Label>What to do now</Label>
+      <div style={{ background:s.light, borderRadius:14, padding:'14px 16px',
+        border:`1px solid ${s.border}`, marginBottom: comp.id==='pain_episode' ? 8 : 16 }}>
+        {comp.doNow.map((d, i) => (
+          <div key={i} style={{ display:'flex', gap:12, marginBottom: i<comp.doNow.length-1 ? 12 : 0 }}>
+            <div style={{ width:22, height:22, borderRadius:'50%', background:s.color,
+              display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0, marginTop:1 }}>
+              <CheckCircle size={13} color="white" />
+            </div>
+            <p style={{ fontSize:13, color:C.text, margin:0, lineHeight:1.55, fontWeight:500 }}>{d}</p>
+          </div>
+        ))}
+      </div>
+      {/* Medicine doses always depend on a provider-approved plan — flagged
+          inline so a babysitter or new caregiver doesn't self-dose blind. */}
+      {(comp.id==='pain_episode' || comp.id==='fever') && (
+        <div style={{ display:'flex', gap:10, alignItems:'flex-start', padding:'10px 14px',
+          background:C.primaryLight, border:`1px solid ${C.primaryBorder}`, borderRadius:10, marginBottom:16 }}>
+          <Info size={14} color={C.primary} style={{ flexShrink:0, marginTop:2 }} />
+          <p style={{ fontSize:12, color:C.primary, margin:0, lineHeight:1.5 }}>
+            Only give medicine doses already approved by your child's provider — check their
+            Pain Action Plan before giving anything.</p>
+        </div>
+      )}
+    </>
+  );
+
+  const ClinicPhones = () => (
+    <>
+      <Label>Clinic phones</Label>
+      <Card style={{ overflow:'hidden', marginBottom:24 }}>
+        {[{ name:'Arthur M. Blank Hospital', phone:'404-785-1200' },
+          { name:'Hughes Spalding', phone:'404-785-9800' }].map(({ name, phone }, i) => (
+          <div key={i} style={{ padding:'14px 16px', borderBottom: i===0 ? `1px solid ${C.border}` : 'none',
+            display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
+            <p style={{ fontSize:12, color:C.textMuted, margin:0 }}>{name}</p>
+            <CallButton phone={phone} color={C.teal} />
+          </div>
+        ))}
+      </Card>
+    </>
+  );
+
+  if (!comp.implemented) {
+    return (
+      <div style={{ background:C.bg, minHeight:'100%' }}>
+        <Header title={comp.name} subtitle="Complication" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={s.color}>
+          <SaveButton />
+        </Header>
+        <div style={{ padding:16 }}>
+          <div style={{ display:'flex', gap:10, marginBottom:12 }}>
+            <Badge severity={comp.severity} />
+            {comp.when911 && <span style={{ background:'#1C2B3A', color:'white', fontSize:10,
+              fontWeight:800, padding:'3px 8px', borderRadius:4, letterSpacing:'0.06em' }}>
+              📞 Call 911</span>}
+          </div>
+          <p style={{ fontSize:14, color:C.textBody, margin:'0 0 20px', lineHeight:1.6 }}>{comp.tagline}</p>
+          <SymptomList />
+          <DoNowSection />
+          <div style={{ background:C.primaryLight, borderRadius:12, padding:'16px',
+            border:`1px solid ${C.primaryBorder}`, textAlign:'center', marginBottom:16 }}>
+            <Info size={20} color={C.textMuted} style={{ marginBottom:8 }} />
+            <p style={{ fontSize:14, fontWeight:600, color:C.textMuted, margin:'0 0 4px' }}>
+              Full details coming soon</p>
+            <p style={{ fontSize:12, color:C.textMuted, margin:0, lineHeight:1.5 }}>
+              For complete information, refer to the CHOA Sickle Cell Disease Handbook
+              or ask your care team at the next visit.</p>
+          </div>
+          <ClinicPhones />
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title={comp.name} subtitle="Complication" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={s.color}>
+        <SaveButton />
+      </Header>
+      <div style={{ padding:16 }}>
+        <div style={{ display:'flex', gap:10, marginBottom:12, flexWrap:'wrap' }}>
+          <Badge severity={comp.severity} />
+          {comp.when911 && <span style={{ background:'#1C2B3A', color:'white', fontSize:10,
+            fontWeight:800, padding:'3px 8px', borderRadius:4, letterSpacing:'0.06em' }}>
+            📞 Call 911</span>}
+        </div>
+        <p style={{ fontSize:14, color:C.textBody, lineHeight:1.6, margin:'0 0 20px' }}>{comp.tagline}</p>
+
+        <SymptomList />
+        <DoNowSection />
+
+        <Label>About this condition</Label>
+        <Card style={{ padding:16, marginBottom:16 }}>
+          {comp.detail.split('\n\n').map((para, i, arr) => (
+            <p key={i} style={{ fontSize:13, color:C.textBody, margin: i<arr.length-1 ? '0 0 12px' : 0, lineHeight:1.65 }}>{para}</p>
+          ))}
+        </Card>
+
+        {comp.prevention?.length > 0 && (
+          <>
+            <Label>Prevention</Label>
+            <div style={{ background:C.tealLight, borderRadius:14, border:`1px solid ${C.tealBorder}`,
+              overflow:'hidden', marginBottom:16 }}>
+              {comp.prevention.map((p, i, arr) => (
+                <div key={i} style={{ padding:'11px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.tealBorder}` : 'none',
+                  display:'flex', gap:10 }}>
+                  <span style={{ color:C.teal, fontSize:14, flexShrink:0 }}>✓</span>
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{p}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {comp.followUp && (
+          <>
+            <Label>Follow-up care</Label>
+            <div style={{ background:C.primaryLight, borderRadius:14, padding:'14px 16px',
+              border:`1px solid ${C.primaryBorder}`, marginBottom:16 }}>
+              <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.6 }}>{comp.followUp}</p>
+            </div>
+          </>
+        )}
+
+        <ClinicPhones />
+      </div>
+    </div>
+  );
+}
+
+// ─── Tests screen ────────────────────────────────────────────
+function TestsScreen({ goBack, canGoBack, nav }) {
+  const [selected, setSelected] = useState(null);
+
+  if (selected) {
+    return (
+      <div style={{ background:C.bg, minHeight:'100%' }}>
+        <Header title={selected.name} subtitle="Test & procedure" onBack={()=>setSelected(null)} canGoBack={true} onEmergency={nav} color={selected.color} />
+        <div style={{ padding:16 }}>
+          <Card style={{ padding:16, marginBottom:12 }}>
+            <p style={{ fontSize:14, color:C.textBody, lineHeight:1.65, margin:0 }}>{selected.description}</p>
+          </Card>
+          {[
+            { l:'Who needs this',   v:selected.who,       icon:Users },
+            { l:'How often',        v:selected.frequency, icon:Clock },
+            { l:'How to prepare',   v:selected.prep,       icon:ClipboardList },
+          ].map(({ l, v, icon:RowIcon }, i) => (
+            <Card key={i} style={{ padding:'14px 16px', marginBottom:10, display:'flex',
+              gap:12, alignItems:'flex-start' }}>
+              <div style={{ width:38, height:38, background:`${selected.color}15`, borderRadius:10,
+                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                <RowIcon size={18} color={selected.color} />
+              </div>
+              <div style={{ flex:1 }}>
+                <p style={{ fontSize:11, fontWeight:700, color:C.textMuted, letterSpacing:'0.07em',
+                  textTransform:'uppercase', margin:'0 0 4px' }}>{l}</p>
+                <p style={{ fontSize:14, color:C.text, margin:0, lineHeight:1.5 }}>{v}</p>
+              </div>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="Tests & procedures" subtitle="What to expect" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={C.purple} />
+      <div style={{ padding:16 }}>
+        <p style={{ fontSize:13, color:C.textBody, margin:'0 0 16px', lineHeight:1.5 }}>
+          Because SCD affects many organs, your child will have regular tests to monitor their health.
+          Tap each to learn more.</p>
+
+        {/* TCD highlight */}
+        <div style={{ background:C.emergency, borderRadius:16, padding:'18px', marginBottom:16 }}>
+          <div style={{ display:'flex', alignItems:'center', gap:10, marginBottom:10 }}>
+            <Brain size={19} color="white" />
+            <p style={{ fontSize:14, fontWeight:800, color:'white', margin:0 }}>TCD screening — don't skip it</p>
+          </div>
+          <p style={{ fontSize:13, color:'rgba(255,255,255,0.88)', margin:'0 0 8px', lineHeight:1.5 }}>
+            Children with HbSS or HbS Beta-0 Thalassemia should get a Transcranial Doppler (TCD)
+            every year from age 2 to 16. This test can identify stroke risk before a stroke happens.
+          </p>
+          <p style={{ fontSize:12, color:'rgba(255,255,255,0.7)', margin:0, lineHeight:1.4 }}>
+            TCD screening has significantly reduced the number of strokes in children with SCD.</p>
+        </div>
+
+        <Label>All tests</Label>
+        {TESTS.map(test => {
+          const Icon = test.icon;
+          return (
+            <button key={test.id} onClick={()=>setSelected(test)} style={{ width:'100%',
+              background:C.surface, border:`1px solid ${C.border}`, borderLeft:`4px solid ${test.color}`,
+              borderRadius:14, padding:'14px 16px', display:'flex', alignItems:'center',
+              gap:14, cursor:'pointer', textAlign:'left', marginBottom:8 }}>
+              <div style={{ width:42, height:42, background:`${test.color}15`, borderRadius:10,
+                display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0,
+                fontSize:12, fontWeight:800, color:test.color }}>{test.abbr}</div>
+              <div style={{ flex:1 }}>
+                <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 3px' }}>{test.name}</p>
+                <p style={{ fontSize:12, color:C.textMuted, margin:0, lineHeight:1.3 }}>{test.tagline || test.description.slice(0,60)+'…'}</p>
+              </div>
+              <ChevronRight size={16} color={C.textMuted} />
+            </button>
+          );
+        })}
+
+        <div style={{ marginTop:8, marginBottom:24 }}>
+          <Label>Blood test reference ranges</Label>
+          <p style={{ fontSize:12, color:C.textMuted, margin:'0 0 10px', lineHeight:1.5 }}>
+            It is normal for children with SCD to have values outside the general range.
+            Know your child's personal baseline.</p>
+          <Card style={{ overflow:'hidden' }}>
+            {[
+              { abbr:'WBC',   name:'White blood cells', range:'4,500–15,000',   meaning:'Fights infection' },
+              { abbr:'Hgb',   name:'Hemoglobin',         range:'11.5–15.5',      meaning:'Carries oxygen; low = anemia' },
+              { abbr:'Retic', name:'Reticulocyte count', range:'0.5–3.0%',       meaning:'New RBCs being made' },
+              { abbr:'PLT',   name:'Platelets',          range:'150k–450k',      meaning:'Helps blood clot' },
+              { abbr:'ANC',   name:'ANC',                range:'1,500–8,000',    meaning:'White cells that fight infection' },
+            ].map(({ abbr, name, range, meaning }, i, arr) => (
+              <div key={i} style={{ padding:'11px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+                display:'flex', gap:12, alignItems:'center' }}>
+                <span style={{ width:36, fontSize:10, fontWeight:800, color:C.purple, flexShrink:0 }}>{abbr}</span>
+                <div style={{ flex:1 }}>
+                  <p style={{ fontSize:12, fontWeight:600, color:C.text, margin:'0 0 1px' }}>{name}</p>
+                  <p style={{ fontSize:11, color:C.textMuted, margin:0 }}>{meaning}</p>
+                </div>
+                <span style={{ fontSize:11, color:C.textBody, fontWeight:600, flexShrink:0 }}>{range}</span>
+              </div>
+            ))}
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Clinic screen ───────────────────────────────────────────
+function ClinicScreen({ goBack, canGoBack, nav }) {
+  const [tab, setTab] = useState('locations');
+  const tabs = ['locations','schedule','specialty','hospital'];
+  const tabLabels = { locations:'Locations', schedule:'Visit schedule', specialty:'Specialty', hospital:'Hospital' };
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="Clinic information" subtitle="CHOA SCD program" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={C.teal} />
+
+      <div style={{ display:'flex', background:C.surface, borderBottom:`1px solid ${C.border}`, overflowX:'auto' }}>
+        {tabs.map(t => (
+          <button key={t} onClick={()=>setTab(t)} style={{ flex:'0 0 auto', padding:'12px 16px',
+            background:'none', border:'none', borderBottom: tab===t ? `2.5px solid ${C.teal}` : '2.5px solid transparent',
+            color: tab===t ? C.teal : C.textMuted, fontSize:12, fontWeight:700, cursor:'pointer',
+            whiteSpace:'nowrap' }}>{tabLabels[t]}</button>
+        ))}
+      </div>
+
+      <div style={{ padding:16 }}>
+        {tab==='locations' && (
+          <>
+            {[
+              { name:'Arthur M. Blank Hospital', address:'2200 North Druid Hills Road NE\nAtlanta, Georgia 30329',
+                hours:'Monday to Friday\n8am – 5pm', phone:'404-785-1200',
+                note:'Same number for appointments, daytime questions, and after hours' },
+              { name:'Hughes Spalding', address:'35 Jesse Hill Jr. Drive\nAtlanta, Georgia 30303',
+                hours:'Monday, Wednesday, and Thursday\n8am – 5pm', phone:'404-785-9800',
+                note:'Same number for appointments, daytime questions, and after hours' },
+            ].map(({ name, address, hours, phone, note }, i) => (
+              <div key={i} style={{ background:C.surface, borderRadius:16, border:`1px solid ${C.border}`,
+                borderTop:`4px solid ${C.teal}`, padding:'18px', marginBottom:14 }}>
+                <p style={{ fontSize:16, fontWeight:800, color:C.text, margin:'0 0 14px' }}>{name}</p>
+                <div style={{ display:'flex', gap:10, marginBottom:10 }}>
+                  <MapPin size={14} color={C.textMuted} style={{ flexShrink:0, marginTop:2 }} />
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, whiteSpace:'pre-line', lineHeight:1.5 }}>{address}</p>
+                </div>
+                <div style={{ display:'flex', gap:10, marginBottom:14 }}>
+                  <Clock size={14} color={C.textMuted} style={{ flexShrink:0, marginTop:2 }} />
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, whiteSpace:'pre-line', lineHeight:1.5 }}>{hours}</p>
+                </div>
+                <div style={{ background:C.tealLight, borderRadius:10, padding:'12px 14px' }}>
+                  <p style={{ fontSize:10, color:C.teal, fontWeight:700, margin:'0 0 4px',
+                    letterSpacing:'0.07em', textTransform:'uppercase' }}>{note}</p>
+                  <CallButton phone={phone} color={C.teal} size={22} />
+                </div>
+              </div>
+            ))}
+            <div style={{ background:C.primaryLight, borderRadius:12, padding:'14px 16px',
+              border:`1px solid ${C.primaryBorder}`, marginBottom:24 }}>
+              <p style={{ fontSize:11, fontWeight:800, color:C.primary, textTransform:'uppercase',
+                letterSpacing:'0.07em', margin:'0 0 6px' }}>After hours</p>
+              <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.55 }}>
+                Call the same number after hours (including weekends and holidays). The on-call hematologist
+                will assist you. Always call before going to the hospital so the ED can be ready for your child.
+              </p>
+            </div>
+          </>
+        )}
+
+        {tab==='schedule' && (
+          <>
+            <Label>How often to visit</Label>
+            <Card style={{ overflow:'hidden', marginBottom:16 }}>
+              {[
+                { label:'Children under 1 year',                      freq:'Every 2 months' },
+                { label:'HbSS or HbSβ0 (not on hydroxyurea)',         freq:'Every 3 months' },
+                { label:'Children on hydroxyurea',                    freq:'Every 1–2 months' },
+                { label:'Chronic blood transfusions',                  freq:'Every month' },
+                { label:'HbSβ+ or HbSC (after age 5)',               freq:'Every 4–6 months' },
+                { label:'Research study participants',                 freq:'Per study guidelines' },
+              ].map(({ label, freq }, i, arr) => (
+                <div key={i} style={{ padding:'13px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+                  display:'flex', justifyContent:'space-between', alignItems:'center' }}>
+                  <p style={{ fontSize:13, color:C.text, margin:0, flex:1, lineHeight:1.4 }}>{label}</p>
+                  <span style={{ background:C.primaryLight, color:C.primary, fontSize:11, fontWeight:700,
+                    padding:'4px 10px', borderRadius:16, whiteSpace:'nowrap', marginLeft:10 }}>{freq}</span>
+                </div>
+              ))}
+            </Card>
+
+            <Label>What to bring</Label>
+            <Card style={{ overflow:'hidden', marginBottom:16 }}>
+              {['💊 List of all medicines and doses (or bring the bottles)',
+                '📍 Pharmacy name, address, and phone number',
+                '🍎 Snacks or lunch if you expect a long visit',
+                '📱 Phone or tablet with entertainment for your child',
+                '📓 This handbook — for notes and questions'].map((t, i, arr) => (
+                <div key={i} style={{ padding:'12px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+                  display:'flex', gap:12 }}>
+                  <span style={{ fontSize:17 }}>{t.slice(0,2)}</span>
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{t.slice(3)}</p>
+                </div>
+              ))}
+            </Card>
+
+            <Label>Check-in process</Label>
+            {['Parent or guardian must stay for the whole visit (required for all children under 18)',
+              'Wait in the waiting room until your child\'s name is called',
+              'A care team member will take you to triage — vital signs, height, weight, and blood draw',
+              'Move to an exam room to wait for your nurse or SCD provider',
+            ].map((step, i) => (
+              <div key={i} style={{ display:'flex', gap:14, background:C.surface, borderRadius:12,
+                padding:'12px 14px', marginBottom:8, border:`1px solid ${C.border}` }}>
+                <div style={{ width:28, height:28, background:C.teal, borderRadius:'50%',
+                  display:'flex', alignItems:'center', justifyContent:'center',
+                  color:'white', fontWeight:800, fontSize:13, flexShrink:0 }}>{i+1}</div>
+                <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{step}</p>
+              </div>
+            ))}
+            <div style={{ height:24 }} />
+          </>
+        )}
+
+        {tab==='specialty' && (
+          <>
+            <p style={{ fontSize:13, color:C.textBody, margin:'0 0 16px', lineHeight:1.5 }}>
+              Specialty clinics let your child see their SCD provider alongside other specialists in the same visit.</p>
+            {[
+              { name:'SCD Pulmonary Clinic',         icon:Wind,       desc:'For children with ACS, asthma, or other lung diseases. May include PFT, echo, and sleep study.' },
+              { name:'SCD Pain Clinic',              icon:Activity,   desc:'For children with chronic pain. Includes pain specialist, social worker, and psychologist.' },
+              { name:'SCD Gastroenterology Clinic',  icon:FileText,   desc:'For belly pain, constipation, reflux, poor weight gain, or poor growth.' },
+              { name:'SCD Neurology Clinic',         icon:Brain,      desc:'For children who have had a stroke, abnormal TCD or brain MRI, constant headaches, or school problems.' },
+            ].map(({ name, icon:Icon, desc }, i) => (
+              <div key={i} style={{ background:C.surface, borderRadius:14, padding:'16px',
+                border:`1px solid ${C.border}`, display:'flex', gap:14, marginBottom:10 }}>
+                <div style={{ width:44, height:44, background:C.tealLight, borderRadius:12,
+                  display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+                  <Icon size={20} color={C.teal} />
+                </div>
+                <div>
+                  <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 4px' }}>{name}</p>
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{desc}</p>
+                </div>
+              </div>
+            ))}
+
+            <div style={{ background:`linear-gradient(160deg, ${C.purple} 0%, #7B52B8 100%)`,
+              borderRadius:16, padding:'18px', marginTop:8, marginBottom:24 }}>
+              <p style={{ fontSize:15, fontWeight:800, color:'white', margin:'0 0 8px' }}>Teen transition program</p>
+              <p style={{ fontSize:13, color:'rgba(255,255,255,0.85)', margin:'0 0 12px', lineHeight:1.5 }}>
+                Transition preparation begins around age 13. By age 18, teens should be ready to
+                transfer care to an adult SCD provider.</p>
+              {['Teen Clinic — 1–2 times per year, ages 13–18',
+                'Transition Education Day — twice yearly for ages 17–18',
+                'Support for insurance, finances, college, and career planning',
+              ].map((item, i) => (
+                <div key={i} style={{ display:'flex', gap:8, marginBottom:6 }}>
+                  <span style={{ color:'rgba(255,255,255,0.6)', fontSize:14 }}>→</span>
+                  <p style={{ color:'rgba(255,255,255,0.85)', fontSize:12, margin:0, lineHeight:1.4 }}>{item}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {tab==='hospital' && (
+          <>
+            <Label>What to bring to the hospital</Label>
+            <Card style={{ overflow:'hidden', marginBottom:16 }}>
+              {['🛏️ Comfort items — favorite pillow, blanket',
+                '👕 Clothes and pajamas for each day',
+                '📓 Notebook to track treatments and questions',
+                '💊 List of all medicines and doses',
+                '📱 Phone charger',
+                '🎮 Entertainment — movies, books, games',
+                '🍿 Favorite snacks',
+                '🧥 Sweatshirt (room temperatures vary)',
+              ].map((t, i, arr) => (
+                <div key={i} style={{ padding:'11px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+                  display:'flex', gap:12 }}>
+                  <span style={{ fontSize:17 }}>{t.slice(0,2)}</span>
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{t.slice(3)}</p>
+                </div>
+              ))}
+            </Card>
+
+            <Label>Visitor guidelines</Label>
+            <Card style={{ padding:'14px 16px', marginBottom:16 }}>
+              <p style={{ fontSize:13, color:C.textBody, margin:'0 0 10px', lineHeight:1.55 }}>
+                Visiting hours for family and friends: <strong>8:30 a.m. to 8:30 p.m.</strong></p>
+              {['All visitors must wash hands when entering and leaving the room',
+                'Anyone with fever, rash, diarrhea, or vomiting cannot visit',
+                'Anyone exposed to chickenpox or shingles may not visit',
+                'All visitors under 18 must always have adult supervision',
+              ].map((r, i) => (
+                <div key={i} style={{ display:'flex', gap:10, marginBottom:6 }}>
+                  <span style={{ color:C.textMuted, fontSize:14 }}>•</span>
+                  <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.4 }}>{r}</p>
+                </div>
+              ))}
+            </Card>
+
+            <div style={{ background:C.emergencyLight, borderRadius:12, padding:'14px 16px',
+              border:`1px solid ${C.emergencyBorder}`, marginBottom:24 }}>
+              <p style={{ fontSize:11, fontWeight:800, color:C.emergency, textTransform:'uppercase',
+                letterSpacing:'0.07em', margin:'0 0 6px' }}>Always tell the ER staff</p>
+              <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.55 }}>
+                Your child has <strong style={{ color:C.emergency }}>sickle cell disease</strong> ·
+                which SCD clinic they visit · all medicines they take · any allergies
+              </p>
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ─── Resources screen ────────────────────────────────────────
+function ResourcesScreen({ goBack, canGoBack, nav }) {
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="Resources" subtitle="Support & information" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={C.moderate} />
+      <div style={{ padding:16 }}>
+
+        <Label>Helpful websites</Label>
+        <Card style={{ overflow:'hidden', marginBottom:16 }}>
+          {[{ name:"Children's Healthcare of Atlanta", url:'choa.org',                   tag:'Primary care' },
+            { name:'Sickle Cell Foundation of Georgia',url:'scfga.org',                  tag:'Local support' },
+            { name:'Sickle Cell Disease Association of America', url:'sicklecelldisease.org', tag:'National' },
+            { name:'National Heart, Lung, and Blood Institute', url:'nhlbi.nih.gov',     tag:'Research' },
+          ].map(({ name, url, tag }, i, arr) => (
+            <div key={i} style={{ padding:'13px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none',
+              display:'flex', alignItems:'center', gap:12 }}>
+              <div style={{ flex:1 }}>
+                <p style={{ fontSize:13, fontWeight:600, color:C.text, margin:'0 0 2px' }}>{name}</p>
+                <p style={{ fontSize:11, color:C.textMuted, margin:0 }}>{url}</p>
+              </div>
+              <span style={{ background:C.moderateLight, color:C.moderate, fontSize:9, fontWeight:700,
+                padding:'2px 7px', borderRadius:4, letterSpacing:'0.05em', textTransform:'uppercase',
+                whiteSpace:'nowrap' }}>{tag}</span>
+            </div>
+          ))}
+        </Card>
+
+        <Label>Financial & social assistance</Label>
+        {[{ e:'🏛️', t:'Social Security / disability', d:'Assistance programs may be available for children with SCD. Ask your social worker.' },
+          { e:'🏥', t:'Medicaid & insurance',          d:'Insurance is required for medical care and prescriptions. Your care team can help you navigate coverage options.' },
+          { e:'🎓', t:'College & scholarships',         d:'Scholarship opportunities are discussed during the teen transition program.' },
+          { e:'🏠', t:'Travel & housing assistance',    d:'Ask your social worker about resources for travel to appointments and housing needs.' },
+        ].map(({ e, t, d }, i) => (
+          <div key={i} style={{ background:C.surface, borderRadius:14, border:`1px solid ${C.border}`,
+            padding:'14px 16px', display:'flex', gap:12, marginBottom:10 }}>
+            <span style={{ fontSize:20, flexShrink:0 }}>{e}</span>
+            <div>
+              <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 3px' }}>{t}</p>
+              <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{d}</p>
+            </div>
+          </div>
+        ))}
+
+        <div style={{ marginTop:8 }}>
+          <Label>Research & new treatments</Label>
+          <div style={{ background:`linear-gradient(160deg, ${C.primaryDark} 0%, ${C.primary} 100%)`,
+            borderRadius:16, padding:'18px', marginBottom:16 }}>
+            <p style={{ fontSize:15, fontWeight:800, color:'white', margin:'0 0 8px' }}>Advances in SCD treatment</p>
+            <p style={{ fontSize:13, color:'rgba(255,255,255,0.85)', margin:'0 0 12px', lineHeight:1.5 }}>
+              Research is ongoing to find better treatments and potential cures for sickle cell disease.</p>
+            {['Blood and marrow transplant (BMT) — currently a potential cure',
+              'Hydroxyurea — reduces pain episodes and other complications',
+              'L-glutamine and crizanlizumab — newer approved treatments',
+              'Gene therapy — actively being researched',
+            ].map((item, i) => (
+              <div key={i} style={{ display:'flex', gap:8, marginBottom:6 }}>
+                <span style={{ color:'rgba(255,255,255,0.6)', fontSize:14 }}>→</span>
+                <p style={{ color:'rgba(255,255,255,0.85)', fontSize:12, margin:0, lineHeight:1.4 }}>{item}</p>
+              </div>
+            ))}
+          </div>
+
+          <button onClick={() => nav('glossary')} style={{ width:'100%', background:C.surface,
+            border:`1px solid ${C.border}`, borderRadius:14, padding:'14px 16px', display:'flex',
+            alignItems:'center', gap:12, cursor:'pointer', textAlign:'left', marginBottom:16 }}>
+            <div style={{ width:36, height:36, background:C.purpleLight, borderRadius:10,
+              display:'flex', alignItems:'center', justifyContent:'center', flexShrink:0 }}>
+              <HelpCircle size={17} color={C.purple} />
+            </div>
+            <div style={{ flex:1 }}>
+              <p style={{ fontSize:14, fontWeight:700, color:C.text, margin:'0 0 1px' }}>Glossary</p>
+              <p style={{ fontSize:12, color:C.textMuted, margin:0 }}>Medical terms and abbreviations explained</p>
+            </div>
+            <ChevronRight size={16} color={C.textMuted} />
+          </button>
+
+          <Card style={{ padding:'16px', marginBottom:24 }}>
+            <p style={{ fontSize:11, fontWeight:700, color:C.textMuted, textTransform:'uppercase',
+              letterSpacing:'0.07em', margin:'0 0 8px' }}>Questions or concerns?</p>
+            <p style={{ fontSize:13, color:C.textBody, margin:'0 0 10px', lineHeight:1.5 }}>
+              Call the Aflac Cancer and Blood Disorders Center at{' '}
+              <CallButton phone="404-785-1200" color={C.teal} size={13} /> with any concerns.</p>
+            <p style={{ fontSize:11, color:C.textMuted, margin:0, lineHeight:1.5 }}>
+              This app is based on the CHOA Sickle Cell Disease Handbook for Patients and Families.
+              It supplements but does not replace the guidance of your care team.
+            </p>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Glossary ─────────────────────────────────────────────────
+const GLOSSARY = [
+  { term:'HbSS',  full:'Hemoglobin SS', def:'The most severe and most common form of SCD. A child inherits a sickle gene from both parents. Also called sickle cell anemia.' },
+  { term:'HbSC',  full:'Hemoglobin SC', def:'A child inherits one sickle gene and one hemoglobin C gene. Symptoms can be moderate to severe.' },
+  { term:'Sβ+',   full:'HbS Beta+ Thalassemia', def:'A small amount of normal hemoglobin is still made, which often results in milder disease.' },
+  { term:'Sβ0',   full:'HbS Beta-0 Thalassemia', def:'No normal hemoglobin A1 is made. Often as severe as HbSS.' },
+  { term:'TCD',   full:'Transcranial doppler', def:'A brain ultrasound that checks blood flow speed to identify stroke risk before a stroke happens.' },
+  { term:'ACS',   full:'Acute chest syndrome', def:'A serious lung complication that looks like pneumonia on an X-ray. Needs immediate medical care.' },
+  { term:'AVN',   full:'Avascular necrosis', def:'Bone damage from poor blood supply, often affecting the hips or shoulders.' },
+  { term:'PFT',   full:'Pulmonary function test', def:'A breathing test that checks how well the lungs work.' },
+  { term:'ANC',   full:'Absolute neutrophil count', def:'A measure of the white blood cells that fight infection.' },
+  { term:'CBC',   full:'Complete blood count', def:'A standard blood test done at every clinic visit, checking red cells, white cells, and platelets.' },
+  { term:'Hgb',   full:'Hemoglobin', def:'The protein in red blood cells that carries oxygen. Low levels mean anemia.' },
+  { term:'Retic', full:'Reticulocyte count', def:'A measure of new, young red blood cells — shows how fast the body is replacing them.' },
+  { term:'VOE',   full:'Vaso-occlusive episode', def:'The medical term for a pain episode — sickle cells blocking blood flow and cutting off oxygen.' },
+  { term:'BMT',   full:'Blood and marrow transplant', def:'Currently the only potential cure for SCD. Replaces the bone marrow that makes sickle cells.' },
+];
+
+function GlossaryScreen({ goBack, canGoBack, nav }) {
+  const [query, setQuery] = useState('');
+  const shown = GLOSSARY.filter(g => {
+    const q = query.toLowerCase();
+    return !q || g.term.toLowerCase().includes(q) || g.full.toLowerCase().includes(q);
+  });
+
+  return (
+    <div style={{ background:C.bg, minHeight:'100%' }}>
+      <Header title="Glossary" subtitle="Terms & abbreviations" onBack={goBack} canGoBack={canGoBack} onEmergency={nav} color={C.purple} />
+      <div style={{ padding:16 }}>
+        <div style={{ background:C.surface, borderRadius:10, padding:'10px 14px', display:'flex',
+          alignItems:'center', gap:10, border:`1px solid ${C.border}`, marginBottom:14 }}>
+          <Search size={16} color={C.textMuted} />
+          <input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search terms..."
+            style={{ border:'none', background:'none', outline:'none', fontSize:14, color:C.text, flex:1 }} />
+          {query && <button onClick={()=>setQuery('')} aria-label="Clear search" style={{ border:'none', background:'none',
+            cursor:'pointer', color:C.textMuted, display:'flex' }}><X size={15} /></button>}
+        </div>
+        <Card style={{ overflow:'hidden', marginBottom:24 }}>
+          {shown.map(({ term, full, def }, i, arr) => (
+            <div key={term} style={{ padding:'13px 16px', borderBottom: i<arr.length-1 ? `1px solid ${C.border}` : 'none' }}>
+              <div style={{ display:'flex', alignItems:'baseline', gap:8, marginBottom:3, flexWrap:'wrap' }}>
+                <span style={{ fontSize:13, fontWeight:800, color:C.purple }}>{term}</span>
+                <span style={{ fontSize:12, color:C.textMuted }}>{full}</span>
+              </div>
+              <p style={{ fontSize:13, color:C.textBody, margin:0, lineHeight:1.5 }}>{def}</p>
+            </div>
+          ))}
+          {shown.length===0 && (
+            <p style={{ fontSize:13, color:C.textMuted, padding:'16px', margin:0, textAlign:'center' }}>
+              No terms match your search.</p>
+          )}
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ─── Bottom nav ───────────────────────────────────────────────
+function BottomNav({ active, onSwitch }) {
+  const tabs = [
+    { id:'home',          label:'Home',       icon:Home     },
+    { id:'complications', label:'Conditions', icon:Activity },
+    { id:'clinic',        label:'Clinic',     icon:Phone    },
+    { id:'resources',     label:'Resources',  icon:Star     },
+  ];
+  return (
+    <div style={{ display:'flex', background:C.surface, borderTop:`1px solid ${C.border}` }}>
+      {tabs.map(({ id, label, icon:Icon }) => {
+        const on = active===id;
+        return (
+          <button key={id} onClick={()=>onSwitch(id)} style={{ flex:1, background:'none', border:'none',
+            padding:'10px 0 8px', cursor:'pointer', display:'flex', flexDirection:'column',
+            alignItems:'center', gap:3 }}>
+            <Icon size={22} color={on ? C.primary : C.textMuted} strokeWidth={on ? 2.5 : 1.8} />
+            <span style={{ fontSize:10, fontWeight: on ? 700 : 500, color: on ? C.primary : C.textMuted }}>
+              {label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+// ─── App shell ────────────────────────────────────────────────
+function SCDHandbookApp() {
+  const [stack, setStack] = useState([{ screen:'home', params:{} }]);
+  const [saved, setSaved] = useState(new Set());
+
+  const cur = stack[stack.length - 1];
+  const canGoBack = stack.length > 1;
+
+  const nav = (screen, params = {}) =>
+    setStack(prev => [...prev, { screen, params }]);
+
+  const goBack = () =>
+    setStack(prev => prev.length > 1 ? prev.slice(0,-1) : prev);
+
+  const switchTab = (tab) => setStack([{ screen: tab, params:{} }]);
+
+  const toggleSaved = (id) => setSaved(prev => {
+    const next = new Set(prev);
+    next.has(id) ? next.delete(id) : next.add(id);
+    return next;
+  });
+
+  const tabScreens = new Set(['home','complications','clinic','resources']);
+  // Active tab is derived directly from the current screen — never tracked as
+  // separate state — so the highlighted tab can never drift out of sync with
+  // what's on screen, regardless of whether the screen was reached via the
+  // tab bar or a link from another screen.
+  const activeTab = tabScreens.has(cur.screen) ? cur.screen : null;
+
+  const renderScreen = () => {
+    const { screen, params } = cur;
+    switch (screen) {
+      case 'home':               return <HomeScreen nav={nav} saved={saved} />;
+      case 'emergency':          return <EmergencyScreen goBack={goBack} canGoBack={canGoBack} />;
+      case 'about':              return <AboutScreen goBack={goBack} canGoBack={canGoBack} nav={nav} />;
+      case 'complications':      return <ComplicationsScreen nav={nav} goBack={goBack} canGoBack={canGoBack} saved={saved} toggleSaved={toggleSaved} />;
+      case 'complication_detail':return <ComplicationDetailScreen complication={params.complication} goBack={goBack} canGoBack={canGoBack} nav={nav} saved={saved} toggleSaved={toggleSaved} />;
+      case 'tests':              return <TestsScreen goBack={goBack} canGoBack={canGoBack} nav={nav} />;
+      case 'clinic':             return <ClinicScreen goBack={goBack} canGoBack={canGoBack} nav={nav} />;
+      case 'resources':          return <ResourcesScreen goBack={goBack} canGoBack={canGoBack} nav={nav} />;
+      case 'glossary':           return <GlossaryScreen goBack={goBack} canGoBack={canGoBack} nav={nav} />;
+      default:                   return <HomeScreen nav={nav} saved={saved} />;
+    }
+  };
+
+  return (
+    <div style={{ maxWidth:430, margin:'0 auto', height:'100vh', display:'flex',
+      flexDirection:'column', fontFamily:'-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      background:C.bg, overflow:'hidden',
+      boxShadow:'0 0 0 1px rgba(0,0,0,0.06), 0 24px 60px rgba(0,0,0,0.18)' }}>
+      <div style={{ flex:1, overflowY:'auto', WebkitOverflowScrolling:'touch' }}>
+        {renderScreen()}
+      </div>
+      {activeTab && (
+        <BottomNav active={activeTab} onSwitch={switchTab} />
+      )}
+    </div>
+  );
+}
+
+
+createRoot(document.getElementById("root")).render(<SCDHandbookApp />);
+</script>
+</body>
+</html>

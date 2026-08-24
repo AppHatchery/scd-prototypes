@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SCD Support Hub</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --coral: #D85A30;
+    --coral-lt: #FAECE7;
+    --coral-md: #F0997B;
+    --coral-dk: #712B13;
+    --coral-mid: #993C1D;
+    --teal: #1D9E75;
+    --teal-lt: #E1F5EE;
+    --teal-dk: #085041;
+    --amber: #BA7517;
+    --amber-lt: #FAEEDA;
+    --blue: #185FA5;
+    --blue-lt: #E6F1FB;
+    --purple: #533AB7;
+    --purple-lt: #EEEDFE;
+    --bg: #F9F7F4;
+    --surface: #FFFFFF;
+    --border: rgba(0,0,0,0.1);
+    --border-md: rgba(0,0,0,0.18);
+    --text: #1a1a1a;
+    --text-muted: #6b6b6b;
+    --text-faint: #9a9a9a;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+  }
+
+  html, body {
+    height: 100%;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+  }
+
+  /* ── PAGE TRANSITIONS ── */
+  .page { display: none; }
+  .page.active { display: flex; }
+
+  /* ══════════════════════════════
+     PAGE 1 — Welcome / Audience
+  ══════════════════════════════ */
+  #page1 {
+    min-height: 100vh;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+  }
+
+  .p1-inner {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  /* Hero card */
+  .hero {
+    background: var(--coral-lt);
+    border: 0.5px solid var(--coral-md);
+    border-radius: var(--radius-xl);
+    padding: 2.25rem 2rem 2rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    right: -40px; top: -40px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    border: 36px solid var(--coral-md);
+    opacity: 0.18;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: 70px; top: 80px;
+    width: 90px; height: 90px;
+    border-radius: 50%;
+    border: 20px solid var(--coral-md);
+    opacity: 0.12;
+  }
+  .hero-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--coral-dk);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.7rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    position: relative;
+  }
+  .hero h1 {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--coral-dk);
+    line-height: 1.25;
+    margin-bottom: 0.6rem;
+    position: relative;
+  }
+  .hero p {
+    font-size: 14px;
+    color: var(--coral-mid);
+    line-height: 1.65;
+    position: relative;
+  }
+  .trust-tags {
+    display: flex;
+    gap: 8px;
+    margin-top: 1.25rem;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .tag.teal  { background: var(--teal-lt);  color: var(--teal-dk); }
+  .tag.amber { background: var(--amber-lt); color: var(--amber); }
+  .tag.blue  { background: var(--blue-lt);  color: var(--blue); }
+
+  /* Audience picker */
+  .aud-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-faint);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    text-align: center;
+  }
+  .aud-row {
+    display: flex;
+    gap: 12px;
+  }
+  .aud-btn {
+    flex: 1;
+    padding: 1.1rem 1rem;
+    border-radius: var(--radius-xl);
+    border: 1.5px solid var(--border-md);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .aud-btn:hover {
+    border-color: var(--coral-md);
+    background: var(--coral-lt);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(216,90,48,0.12);
+  }
+  .aud-btn .aud-icon {
+    font-size: 28px;
+    color: var(--coral);
+    margin-bottom: 0.5rem;
+  }
+  .aud-btn .aud-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 3px;
+  }
+  .aud-btn .aud-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* ══════════════════════════════
+     PAGE 2 — Hub layout
+  ══════════════════════════════ */
+  #page2 {
+    height: 100vh;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  .topbar {
+    height: 52px;
+    background: var(--surface);
+    border-bottom: 0.5px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 1.25rem;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+  .topbar-back {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    font-size: 18px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    transition: background 0.1s;
+    line-height: 1;
+  }
+  .topbar-back:hover { background: rgba(0,0,0,0.05); }
+  .topbar-logo {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--coral-dk);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .topbar-logo i { color: var(--coral); font-size: 16px; }
+  .topbar-aud {
+    margin-left: auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border: 0.5px solid var(--border-md);
+    border-radius: 20px;
+    padding: 4px 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .topbar-aud i { font-size: 13px; }
+
+  /* Two-column body */
+  .hub-body {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Left sidebar — topic cards */
+  .sidebar {
+    width: 260px;
+    min-width: 180px;
+    max-width: 420px;
+    flex-shrink: 0;
+    background: var(--bg);
+    border-right: 0.5px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    padding: 1rem 0.85rem;
+    gap: 7px;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-faint);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    padding: 0 0.25rem 0.4rem;
+  }
+  .s-card {
+    background: var(--surface);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 0.85rem 1rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    transition: all 0.12s;
+  }
+  .s-card:hover {
+    border-color: var(--coral-md);
+    background: var(--coral-lt);
+  }
+  .s-card.sel {
+    border: 1.5px solid var(--coral-md);
+    background: var(--coral-lt);
+    box-shadow: 0 2px 10px rgba(216,90,48,0.1);
+  }
+  .s-card-ico {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    flex-shrink: 0;
+  }
+  .s-card-text h3 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+  .s-card-text p {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.35;
+    margin-top: 2px;
+  }
+  .s-card.sel .s-card-text h3 { color: var(--coral-dk); }
+  .s-card.sel .s-card-text p  { color: var(--coral-mid); }
+
+  /* Resize handle */
+  .resize-handle {
+    width: 5px;
+    flex-shrink: 0;
+    cursor: col-resize;
+    background: transparent;
+    position: relative;
+    transition: background 0.15s;
+  }
+  .resize-handle:hover,
+  .resize-handle.dragging { background: var(--coral-md); }
+  .resize-handle::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2px;
+    height: 32px;
+    border-radius: 2px;
+    background: var(--border-md);
+    transition: background 0.15s;
+  }
+  .resize-handle:hover::after,
+  .resize-handle.dragging::after { background: var(--coral); }
+
+  /* Main — chatbot area */
+  .chat-main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Suggestion bubbles */
+  .bubbles-bar {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding: 0.85rem 1rem 0.75rem;
+    background: var(--bg);
+    border-bottom: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+  .bubbles-bar.show { display: flex; }
+  .bubbles-label {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 2px;
+  }
+  .bubbles-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .bubble {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--coral-md);
+    background: var(--surface);
+    color: var(--coral-dk);
+    font-size: 12.5px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.12s;
+    text-align: left;
+    line-height: 1.35;
+  }
+  .bubble:hover {
+    background: var(--coral-lt);
+    border-color: var(--coral);
+    box-shadow: 0 2px 8px rgba(216,90,48,0.12);
+    transform: translateY(-1px);
+  }
+  .bubble i { font-size: 13px; color: var(--coral); flex-shrink: 0; }
+  .bubble.copied {
+    background: var(--teal-lt);
+    border-color: var(--teal);
+    color: var(--teal-dk);
+  }
+  .bubble.copied i { color: var(--teal); }
+
+  /* Empty state */
+  .chat-empty {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    color: var(--text-faint);
+    padding: 2rem;
+    text-align: center;
+  }
+  .chat-empty i { font-size: 36px; color: var(--coral-md); }
+  .chat-empty p { font-size: 14px; line-height: 1.5; max-width: 280px; }
+
+  /* Iframe */
+  .chatbot-iframe {
+    flex: 1;
+    width: 100%;
+    border: none;
+    display: none;
+  }
+  .chatbot-iframe.show { display: block; }
+
+  /* Scrollbar styling for sidebar */
+  .sidebar::-webkit-scrollbar { width: 4px; }
+  .sidebar::-webkit-scrollbar-track { background: transparent; }
+  .sidebar::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════ PAGE 1 ══════════════ -->
+<div class="page active" id="page1">
+  <div class="p1-inner">
+
+    <div class="hero">
+      <div class="hero-eyebrow">
+        <i class="ti ti-heart-handshake"></i> SCD Support Hub
+      </div>
+      <h1>You don't have to figure this out alone.</h1>
+      <p>Ask our assistant anything — from understanding your diagnosis to navigating insurance, finding rides to appointments, and more.</p>
+      <div class="trust-tags">
+        <span class="tag teal">Free to use</span>
+        <span class="tag amber">Available 24/7</span>
+        <span class="tag blue">Confidential</span>
+      </div>
+    </div>
+
+    <div>
+      <div class="aud-label">Who are you?</div>
+      <div class="aud-row">
+        <button class="aud-btn" onclick="goHub('c')">
+          <div class="aud-icon"><i class="ti ti-users"></i></div>
+          <div class="aud-title">I'm a caregiver</div>
+          <div class="aud-sub">Parent or family member</div>
+        </button>
+        <button class="aud-btn" onclick="goHub('t')">
+          <div class="aud-icon"><i class="ti ti-user"></i></div>
+          <div class="aud-title">I have SCD</div>
+          <div class="aud-sub">Teen or young adult</div>
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 2 ══════════════ -->
+<div class="page" id="page2">
+
+  <div class="topbar">
+    <button class="topbar-back" onclick="goBack()" aria-label="Back">
+      <i class="ti ti-arrow-left"></i>
+    </button>
+    <div class="topbar-logo">
+      <i class="ti ti-heart-handshake"></i> SCD Support Hub
+    </div>
+    <div class="topbar-aud" id="topbar-aud">
+      <i class="ti ti-users"></i>
+      <span id="topbar-aud-label">Caregiver</span>
+    </div>
+  </div>
+
+  <div class="hub-body">
+
+    <!-- Left sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-label">Topics</div>
+
+      <div class="s-card" id="s0" onclick="oc(0)">
+        <div class="s-card-ico" style="background:#E1F5EE"><i class="ti ti-shield-check" style="color:#1D9E75"></i></div>
+        <div class="s-card-text">
+          <h3>Insurance &amp; coverage</h3>
+          <p>What your plan covers</p>
+        </div>
+      </div>
+      <div class="s-card" id="s1" onclick="oc(1)">
+        <div class="s-card-ico" style="background:#FAEEDA"><i class="ti ti-cash" style="color:#BA7517"></i></div>
+        <div class="s-card-text">
+          <h3>Financial assistance</h3>
+          <p>Grants, copay &amp; aid programs</p>
+        </div>
+      </div>
+      <div class="s-card" id="s2" onclick="oc(2)">
+        <div class="s-card-ico" style="background:#E6F1FB"><i class="ti ti-bus" style="color:#185FA5"></i></div>
+        <div class="s-card-text">
+          <h3>Transportation help</h3>
+          <p>Getting to appointments</p>
+        </div>
+      </div>
+      <div class="s-card" id="s3" onclick="oc(3)">
+        <div class="s-card-ico" style="background:#FAECE7"><i class="ti ti-building-hospital" style="color:#D85A30"></i></div>
+        <div class="s-card-text">
+          <h3>Hospital contacts</h3>
+          <p>Find SCD specialists</p>
+        </div>
+      </div>
+      <div class="s-card" id="s4" onclick="oc(4)">
+        <div class="s-card-ico" style="background:#EEEDFE"><i class="ti ti-dna" style="color:#533AB7"></i></div>
+        <div class="s-card-text">
+          <h3>Understanding SCD</h3>
+          <p>Disease education</p>
+        </div>
+      </div>
+      <div class="s-card" id="s5" onclick="oc(5)">
+        <div class="s-card-ico" style="background:#FAECE7"><i class="ti ti-file-description" style="color:#D85A30"></i></div>
+        <div class="s-card-text">
+          <h3>Form filling help</h3>
+          <p>IEPs, disability forms</p>
+        </div>
+      </div>
+      <div class="s-card" id="s6" onclick="oc(6)">
+        <div class="s-card-ico" style="background:#E1F5EE"><i class="ti ti-calendar-clock" style="color:#1D9E75"></i></div>
+        <div class="s-card-text">
+          <h3>Medications &amp; scheduling</h3>
+          <p>Doses &amp; appointments</p>
+        </div>
+      </div>
+      <div class="s-card" id="s7" onclick="oc(7)">
+        <div class="s-card-ico" style="background:#EEEDFE"><i class="ti ti-microscope" style="color:#533AB7"></i></div>
+        <div class="s-card-text">
+          <h3>Gene therapy</h3>
+          <p>Treatments &amp; trials</p>
+        </div>
+      </div>
+    </div><!-- end sidebar -->
+
+    <div class="resize-handle" id="resize-handle"></div>
+
+    <!-- Main chat area -->
+    <div class="chat-main">
+
+      <div class="bubbles-bar" id="bubbles-bar">
+        <div class="bubbles-label">Suggested questions — click to copy</div>
+        <div class="bubbles-row" id="bubbles-row"></div>
+      </div>
+
+      <div class="chat-empty" id="chat-empty">
+        <i class="ti ti-message-circle-2"></i>
+        <p>Choose a topic on the left to get started, or type your own question in the chat below.</p>
+      </div>
+
+      <iframe
+        id="chatbot-iframe"
+        class="chatbot-iframe"
+        src="about:blank"
+        allow="microphone"
+        title="SCD Support Assistant"
+      ></iframe>
+
+    </div>
+  </div>
+</div>
+
+<script>
+var aud = 'c';
+var CHATBASE = 'https://www.chatbase.co/chatbot-iframe/FZhAqq0f4BM9VxyURk5R-';
+
+var TOPICS = {
+  c: [
+    { sugs: ['What does my insurance cover for hydroxyurea?', 'How do I appeal a denied SCD claim?', 'What is a prior authorization and how do I get one?'] },
+    { sugs: ['What financial aid programs exist for SCD families?', 'How do I apply for the SCDAA emergency fund?', 'Are there co-pay assistance cards for SCD medications?'] },
+    { sugs: ['How do I request Medicaid non-emergency transportation?', 'Are there volunteer driver programs for medical appointments?', 'Can I get mileage reimbursement for SCD clinic visits?'] },
+    { sugs: ['Which hospitals near me have SCD centers of excellence?', 'How do I prepare for an ER visit with my child?', 'What questions should I ask a new SCD specialist?'] },
+    { sugs: ['Can you explain what triggers a sickle cell pain crisis?', 'What are the signs of stroke in a child with SCD?', 'How do I explain SCD to my child\'s school?'] },
+    { sugs: ['Help me fill out a 504 plan for my child with SCD.', 'How do I write a disability accommodation letter?', 'What FMLA documents do I need for SCD caregiving?'] },
+    { sugs: ['How do I build a medication schedule for my child?', 'What should I ask at our next hematology appointment?', 'How do I set up refill reminders for SCD medications?'] },
+    { sugs: ['How does the Casgevy gene therapy work?', 'Who is eligible for Lyfgenia gene therapy?', 'How do I find SCD clinical trials near me?'] },
+  ],
+  t: [
+    { sugs: ['What does my insurance cover for SCD treatments?', 'What is a copay and how does it work?', 'How do I get my SCD medications covered?'] },
+    { sugs: ['Are there scholarships for young people with SCD?', 'Can I qualify for SSDI as a young adult with SCD?', 'What medication cost programs are available to me?'] },
+    { sugs: ['How do I request Medicaid transportation to my appointments?', 'Are there rideshare programs for people with SCD?', 'Can my care team help arrange transportation?'] },
+    { sugs: ['How do I find a hematologist when I move to college?', 'What should I bring to my first adult care appointment?', 'What do I do if I have an SCD crisis away from home?'] },
+    { sugs: ['Why do sickle cells cause pain crises?', 'Why am I always tired with SCD?', 'How does SCD affect my future health?'] },
+    { sugs: ['Can you help me write a 504 plan request for college?', 'How do I ask for workplace accommodations for SCD?', 'What are my rights under the ADA with SCD?'] },
+    { sugs: ['How do I build a simple medication schedule?', 'What should I ask at my next SCD appointment?', 'How do I track my symptoms between appointments?'] },
+    { sugs: ['Am I eligible for gene therapy for SCD?', 'How does CRISPR gene therapy work for sickle cell?', 'How do I find clinical trials I might qualify for?'] },
+  ]
+};
+
+function goHub(a) {
+  aud = a;
+  var isCaregiver = a === 'c';
+  document.getElementById('topbar-aud').querySelector('i').className = isCaregiver ? 'ti ti-users' : 'ti ti-user';
+  document.getElementById('topbar-aud-label').textContent = isCaregiver ? 'Caregiver' : 'Teen / Young Adult';
+  document.getElementById('page1').className = 'page';
+  document.getElementById('page2').className = 'page active';
+}
+
+function goBack() {
+  document.getElementById('page2').className = 'page';
+  document.getElementById('page1').className = 'page active';
+  for (var k = 0; k < 8; k++) document.getElementById('s' + k).className = 's-card';
+  document.getElementById('bubbles-bar').className = 'bubbles-bar';
+  document.getElementById('chat-empty').style.display = '';
+  document.getElementById('chatbot-iframe').className = 'chatbot-iframe';
+  document.getElementById('chatbot-iframe').src = 'about:blank';
+}
+
+function oc(i) {
+  for (var k = 0; k < 8; k++) {
+    document.getElementById('s' + k).className = 's-card' + (k === i ? ' sel' : '');
+  }
+
+  // Render suggestion bubbles
+  var sugs = TOPICS[aud][i].sugs;
+  var row = document.getElementById('bubbles-row');
+  row.innerHTML = sugs.map(function(s, idx) {
+    return '<button class="bubble" id="bub' + idx + '" onclick="copyBubble(this, \'' + s.replace(/'/g, "\\'") + '\')">' +
+      '<i class="ti ti-copy"></i>' + s + '</button>';
+  }).join('');
+  document.getElementById('bubbles-bar').className = 'bubbles-bar show';
+
+  // Load iframe once
+  var iframe = document.getElementById('chatbot-iframe');
+  if (iframe.src === 'about:blank' || iframe.src === '') {
+    iframe.src = CHATBASE;
+  }
+  document.getElementById('chat-empty').style.display = 'none';
+  iframe.className = 'chatbot-iframe show';
+}
+
+function copyBubble(btn, text) {
+  navigator.clipboard.writeText(text).then(function() {
+    btn.className = 'bubble copied';
+    btn.innerHTML = '<i class="ti ti-check"></i>' + text;
+    setTimeout(function() {
+      btn.className = 'bubble';
+      btn.innerHTML = '<i class="ti ti-copy"></i>' + text;
+    }, 2000);
+  });
+}
+
+// ── Resize sidebar ──
+(function() {
+  var handle = document.getElementById('resize-handle');
+  var sidebar = document.querySelector('.sidebar');
+  var dragging = false;
+  var startX, startW;
+
+  handle.addEventListener('mousedown', function(e) {
+    dragging = true;
+    startX = e.clientX;
+    startW = sidebar.offsetWidth;
+    handle.classList.add('dragging');
+    document.body.style.cursor = 'col-resize';
+    document.body.style.userSelect = 'none';
+    // Overlay iframe to prevent it eating mouse events
+    var iframe = document.getElementById('chatbot-iframe');
+    iframe.style.pointerEvents = 'none';
+  });
+
+  document.addEventListener('mousemove', function(e) {
+    if (!dragging) return;
+    var newW = startW + (e.clientX - startX);
+    var clamped = Math.min(Math.max(newW, 180), 420);
+    sidebar.style.width = clamped + 'px';
+  });
+
+  document.addEventListener('mouseup', function() {
+    if (!dragging) return;
+    dragging = false;
+    handle.classList.remove('dragging');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+    document.getElementById('chatbot-iframe').style.pointerEvents = '';
+  });
+})();
+</script>
+</body>
+</html>

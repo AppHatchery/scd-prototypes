@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SCD Passport">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" id="theme-color-meta" content="#060B16">
+<title>SCD Health Passport</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+button{border:none;background:none;cursor:pointer;font-family:inherit}
+
+/* ── TOKENS (dark mode defaults) ────────────────── */
+:root{
+  --mint:#00E5C3; --violet:#8B67F5; --red:#FF5252; --amber:#F4B942;
+  --mint-dim:rgba(0,229,195,0.11); --mint-b:rgba(0,229,195,0.28);
+  --violet-dim:rgba(139,103,245,0.11); --violet-b:rgba(139,103,245,0.28);
+  --red-dim:rgba(255,82,82,0.11); --red-b:rgba(255,82,82,0.26);
+  --amber-dim:rgba(244,185,66,0.11); --amber-b:rgba(244,185,66,0.26);
+  --g:rgba(255,255,255,0.055); --ge:rgba(255,255,255,0.09);
+  --t1:#fff; --t2:rgba(255,255,255,0.55); --t3:rgba(255,255,255,0.28);
+  --sep:rgba(255,255,255,0.07);
+}
+
+/* ── PAGE ───────────────────────────────────────── */
+html{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;
+  background:#060B16; height:100%;
+  overflow:hidden; overscroll-behavior:none;
+  -webkit-text-size-adjust:100%;
+}
+
+
+
+/* ── PHONE ──────────────────────────────────────── */
+.phone{
+  position:fixed;inset:0;background:#060B16;
+  overflow:hidden;
+  transition:background .35s ease;
+}
+/* Dark aurora */
+.phone::before{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  transition:opacity .35s;
+  background:
+    radial-gradient(ellipse 260px 220px at 78% 7%, rgba(139,103,245,.22) 0%,transparent 65%),
+    radial-gradient(ellipse 280px 240px at 12% 52%,rgba(0,229,195,.11) 0%,transparent 60%),
+    radial-gradient(ellipse 220px 200px at 60% 92%,rgba(100,70,200,.14) 0%,transparent 60%);
+}
+
+/* ── LIGHT MODE PHONE ───────────────────────────── */
+.phone.light{background:linear-gradient(160deg,#EDF0FF,#F2F5FF)}
+.phone.light::before{
+  background:
+    radial-gradient(ellipse 260px 220px at 78% 7%, rgba(139,103,245,.07) 0%,transparent 65%),
+    radial-gradient(ellipse 280px 240px at 12% 52%,rgba(0,200,180,.05) 0%,transparent 60%),
+    radial-gradient(ellipse 220px 200px at 60% 92%,rgba(100,70,200,.04) 0%,transparent 60%);
+}
+
+
+
+/* ── NAV ────────────────────────────────────────── */
+.nav{
+  position:absolute;top:0;left:0;right:0;
+  height:calc(44px + env(safe-area-inset-top));
+  padding-top:env(safe-area-inset-top);
+  display:flex;align-items:center;justify-content:center;padding-left:16px;padding-right:16px;
+  background:rgba(6,11,22,.72);backdrop-filter:blur(30px) saturate(1.5);
+  -webkit-backdrop-filter:blur(30px) saturate(1.5);
+  border-bottom:.5px solid rgba(255,255,255,.07);z-index:200;
+  transition:background .3s,border-color .3s;
+}
+.phone.light .nav{background:rgba(240,243,255,.88);border-bottom-color:rgba(0,0,0,.08)}
+.nav-ttl{font-size:16px;font-weight:700;letter-spacing:-.3px;color:#fff;transition:color .25s}
+.phone.light .nav-ttl{color:#0D1117}
+.nav-r{position:absolute;right:16px}
+.shr{
+  width:30px;height:30px;border-radius:50%;
+  background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.14);
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;color:rgba(255,255,255,.75);
+  transition:background .25s,border-color .25s,color .25s;
+}
+.phone.light .shr{background:rgba(0,0,0,.06);border-color:rgba(0,0,0,.09);color:rgba(0,0,0,.5)}
+
+/* ── SCROLL AREA ────────────────────────────────── */
+.sc{
+  position:absolute;
+  top:calc(44px + env(safe-area-inset-top));
+  bottom:calc(70px + max(10px, env(safe-area-inset-bottom)));
+  left:0;right:0;
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;background:transparent;z-index:1;
+}
+.sc::-webkit-scrollbar{display:none}
+.tab{display:none}.tab.on{display:block}
+
+/* ── HERO CARD WRAPPER ──────────────────────────── */
+.hero{padding:0;position:relative}
+.hcard{
+  padding:20px 20px 0;text-align:center;position:relative;overflow:hidden;
+  transition:background .3s,border-radius .3s,margin .3s,padding .3s,box-shadow .3s;
+}
+/* Light mode: hero becomes a dark floating card */
+.phone.light .hcard{
+  background:linear-gradient(145deg,#0D1F3C,#0A2A20);
+  border-radius:24px;margin:12px 16px 0;padding:22px 20px 18px;
+  box-shadow:0 8px 40px rgba(0,0,0,.18),0 2px 12px rgba(0,0,0,.1);
+}
+
+/* Cell watermark */
+.cwm{position:absolute;top:-10px;right:-10px;opacity:.04;pointer-events:none;z-index:0}
+
+/* Avatar */
+.avw{position:relative;display:inline-flex;margin-bottom:16px;z-index:1}
+.avg{
+  position:absolute;width:130px;height:130px;border-radius:50%;
+  top:50%;left:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(0,229,195,.3),rgba(139,103,245,.2) 60%,transparent 80%);
+  filter:blur(18px);z-index:0;animation:gpulse 4s ease-in-out infinite;
+}
+@keyframes gpulse{0%,100%{opacity:.8;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}}
+.av{
+  position:relative;z-index:1;width:88px;height:88px;border-radius:50%;
+  background:linear-gradient(135deg,rgba(0,229,195,.2),rgba(139,103,245,.2));
+  border:1.5px solid rgba(0,229,195,.4);
+  box-shadow:0 0 0 4px rgba(0,229,195,.08),0 0 0 8px rgba(139,103,245,.05),0 12px 40px rgba(0,0,0,.5);
+  display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:800;color:#fff;letter-spacing:-1px;font-family:Georgia,serif;
+}
+.ey{font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--t3);margin-bottom:5px}
+.pn{font-size:32px;font-weight:800;letter-spacing:-1px;color:#fff;line-height:1.05;margin-bottom:5px}
+.ps{font-size:14px;color:var(--t2);margin-bottom:16px}
+.brow{display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:18px}
+.bgen{
+  padding:5px 15px;border-radius:20px;font-size:13px;font-weight:700;letter-spacing:.02em;
+  background:linear-gradient(135deg,#00E5C3,#00B89E);color:#022E27;
+  box-shadow:0 4px 16px rgba(0,229,195,.35);
+}
+.bbld{
+  padding:5px 15px;border-radius:20px;font-size:13px;font-weight:600;
+  background:rgba(255,255,255,.1);border:.5px solid rgba(255,255,255,.18);color:rgba(255,255,255,.88);
+}
+.mstrip{
+  display:flex;background:var(--g);border:.5px solid var(--ge);border-radius:16px;
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);overflow:hidden;margin-bottom:20px;
+}
+.mf{flex:1;padding:10px 0;display:flex;flex-direction:column;gap:3px}
+.mf+.mf{border-left:.5px solid var(--sep)}
+.mfl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3)}
+.mfv{font-size:12px;font-weight:600;color:rgba(255,255,255,.82);font-family:'SF Mono','Courier New',monospace}
+
+/* ── SECTION LABEL ──────────────────────────────── */
+.sl{font-size:10px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--t3);padding:14px 20px 7px}
+.phone.light .sl{color:rgba(0,0,0,.38)}
+
+/* ── GLASS CARD ─────────────────────────────────── */
+.gc{
+  background:var(--g);border:.5px solid var(--ge);border-radius:20px;
+  backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);
+  overflow:hidden;margin:0 16px;
+  box-shadow:0 4px 28px rgba(0,0,0,.35),inset 0 .5px 0 rgba(255,255,255,.07);
+  transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.phone.light .gc{
+  background:rgba(255,255,255,.88);border-color:rgba(0,0,0,.07);
+  box-shadow:0 2px 20px rgba(0,0,0,.06),0 1px 4px rgba(0,0,0,.04),inset 0 .5px 0 rgba(255,255,255,.8);
+}
+.gr{display:flex;align-items:center;gap:13px;padding:13px 16px;border-bottom:.5px solid var(--sep);transition:border-color .3s}
+.gr:last-child{border-bottom:none}
+.phone.light .gr{border-bottom-color:rgba(0,0,0,.06)}
+.gi{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.gb{flex:1;min-width:0}
+.gt{font-size:16px;font-weight:500;color:var(--t1);transition:color .25s}
+.gs{font-size:12px;color:var(--t2);margin-top:2px;line-height:1.4;transition:color .25s}
+.gch{color:var(--t3);font-size:16px;flex-shrink:0;transition:color .25s}
+.phone.light .gt{color:#0D1117}
+.phone.light .gs{color:rgba(0,0,0,.5)}
+.phone.light .gch{color:rgba(0,0,0,.25)}
+
+/* ── ALLERGY CARD ───────────────────────────────── */
+.alc{
+  border-radius:20px;overflow:hidden;margin:0 16px;
+  background:var(--red-dim);border:.5px solid var(--red-b);
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  box-shadow:0 4px 20px rgba(255,82,82,.1);padding:14px 16px;
+  transition:background .3s,border-color .3s;
+}
+.phone.light .alc{background:rgba(255,82,82,.06);border-color:rgba(220,60,60,.18);box-shadow:0 2px 16px rgba(255,82,82,.06)}
+.alh{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.alt{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--red)}
+.phone.light .alt{color:#C42020}
+.ap{
+  display:inline-block;padding:5px 14px;border-radius:20px;margin-right:7px;
+  background:rgba(255,82,82,.18);border:.5px solid rgba(255,82,82,.35);color:#FF8A8A;
+  font-size:14px;font-weight:600;transition:all .25s;
+}
+.phone.light .ap{background:rgba(220,60,60,.1);border-color:rgba(220,60,60,.22);color:#C42020}
+
+/* ── STATS GRID ─────────────────────────────────── */
+.sg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 16px}
+.st{
+  background:var(--g);border:.5px solid var(--ge);border-radius:18px;padding:16px 14px;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 .5px 0 rgba(255,255,255,.07);
+  transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.phone.light .st{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:0 2px 16px rgba(0,0,0,.05),inset 0 .5px 0 rgba(255,255,255,.9)}
+.sv{font-size:26px;font-weight:800;color:var(--mint);letter-spacing:-.8px;line-height:1;margin-bottom:5px;transition:color .25s}
+.phone.light .sv{color:#008F78}
+.sl2{font-size:11px;color:var(--t3);line-height:1.3;font-weight:500;transition:color .25s}
+.phone.light .sl2{color:rgba(0,0,0,.42)}
+
+/* ── NOTE CARD ──────────────────────────────────── */
+.nc{
+  background:var(--amber-dim);border:.5px solid var(--amber-b);border-radius:20px;
+  margin:0 16px;padding:14px 16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  transition:background .3s,border-color .3s;
+}
+.phone.light .nc{background:rgba(244,185,66,.07);border-color:rgba(200,140,0,.22)}
+.nl{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);margin-bottom:8px;transition:color .25s}
+.phone.light .nl{color:#8B6200}
+.ni{font-size:14px;line-height:1.58;color:rgba(255,220,150,.85);transition:color .25s}
+.phone.light .ni{color:rgba(80,50,0,.78)}
+.ni strong{color:var(--amber);font-weight:700}
+.phone.light .ni strong{color:#8B6200}
+
+/* ── STORY CARD ─────────────────────────────────── */
+.syc{
+  background:var(--g);border:.5px solid var(--ge);border-radius:20px;margin:0 16px;padding:16px;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 .5px 0 rgba(255,255,255,.07);
+  position:relative;overflow:hidden;transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.phone.light .syc{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:0 2px 16px rgba(0,0,0,.05)}
+.syq{position:absolute;top:-8px;left:10px;font-size:80px;color:rgba(255,255,255,.04);font-family:Georgia,serif;line-height:1;pointer-events:none;transition:color .25s}
+.phone.light .syq{color:rgba(0,0,0,.04)}
+.syl{font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mint);display:flex;align-items:center;gap:6px;margin-bottom:10px;transition:color .25s}
+.phone.light .syl{color:#008F78}
+.syt{font-size:15px;line-height:1.65;color:var(--t2);font-style:italic;position:relative;z-index:1;transition:color .25s}
+.phone.light .syt{color:rgba(0,0,0,.58)}
+.sym{display:block;margin-top:12px;font-size:14px;font-weight:700;color:var(--mint);text-align:left;transition:color .25s}
+.phone.light .sym{color:#008F78}
+
+/* ── DOSE BADGE ─────────────────────────────────── */
+.dose{
+  display:inline-block;background:var(--mint-dim);border:.5px solid var(--mint-b);
+  color:var(--mint);padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;
+  font-family:'SF Mono','Courier New',monospace;letter-spacing:.02em;margin:3px 0 2px;
+  transition:all .25s;
+}
+.phone.light .dose{background:rgba(0,143,120,.1);border-color:rgba(0,143,120,.25);color:#008F78}
+
+/* ── TRIGGER DOT ────────────────────────────────── */
+.td{width:8px;height:8px;border-radius:50%;background:var(--red);flex-shrink:0;margin-top:5px;box-shadow:0 0 8px rgba(255,82,82,.6)}
+.phone.light .td{background:#D42020;box-shadow:0 0 6px rgba(212,32,32,.35)}
+
+/* ── PAIN CHECK ─────────────────────────────────── */
+.pc{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex-shrink:0;transition:all .25s}
+.pcy{background:var(--mint-dim);border:.5px solid var(--mint-b);color:var(--mint)}
+.pcn{background:var(--red-dim);border:.5px solid var(--red-b);color:var(--red)}
+.phone.light .pcy{background:rgba(0,143,120,.1);border-color:rgba(0,143,120,.28);color:#008F78}
+.phone.light .pcn{background:rgba(212,32,32,.08);border-color:rgba(212,32,32,.22);color:#C42020}
+
+/* ── WARN BLOCK ─────────────────────────────────── */
+.wb{
+  background:var(--amber-dim);border:.5px solid var(--amber-b);border-radius:20px;
+  margin:0 16px;padding:14px 16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  font-size:13px;line-height:1.6;color:rgba(255,220,150,.8);transition:all .25s;
+}
+.phone.light .wb{background:rgba(200,140,0,.07);border-color:rgba(200,140,0,.22);color:rgba(80,50,0,.75)}
+.wb strong{color:var(--amber);font-weight:700}
+.phone.light .wb strong{color:#8B6200}
+
+/* ── CALL BLOCK ─────────────────────────────────── */
+.cb{
+  background:linear-gradient(135deg,#00E5C3,#00A88E);border-radius:20px;
+  margin:14px 16px 0;padding:16px 18px;display:flex;align-items:center;gap:14px;
+  box-shadow:0 8px 40px rgba(0,229,195,.3),0 2px 12px rgba(0,229,195,.18);
+}
+.ci{width:44px;height:44px;border-radius:50%;background:rgba(2,46,39,.35);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.cn{font-size:16px;font-weight:800;color:#022E27}
+.cs{font-size:12px;color:rgba(2,46,39,.65);margin-top:2px}
+.cnum{margin-left:auto;background:rgba(2,46,39,.22);border-radius:12px;padding:6px 12px;font-size:12px;font-weight:800;font-family:'SF Mono','Courier New',monospace;color:#022E27;flex-shrink:0}
+
+/* ── PROVIDERS ──────────────────────────────────── */
+.pav{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;flex-shrink:0}
+.pnm{font-size:16px;font-weight:600;color:var(--t1);transition:color .25s}
+.prl{font-size:12px;color:var(--t2);margin-top:1px;transition:color .25s}
+.pph{font-size:11px;font-weight:600;color:var(--mint);font-family:'SF Mono','Courier New',monospace;margin-top:3px;transition:color .25s}
+.phone.light .pnm{color:#0D1117}
+.phone.light .prl{color:rgba(0,0,0,.5)}
+.phone.light .pph{color:#008F78}
+
+/* ── EMERGENCY ──────────────────────────────────── */
+.emo{width:40px;height:40px;border-radius:50%;background:var(--g);border:.5px solid var(--ge);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;transition:background .25s,border-color .25s}
+.phone.light .emo{background:rgba(0,0,0,.05);border-color:rgba(0,0,0,.08)}
+.enm{font-size:16px;font-weight:600;color:var(--t1);transition:color .25s}
+.erl{font-size:12px;color:var(--t2);transition:color .25s}
+.eph{margin-left:auto;background:var(--mint-dim);border:.5px solid var(--mint-b);color:var(--mint);border-radius:14px;padding:5px 11px;font-size:12px;font-weight:700;font-family:'SF Mono','Courier New',monospace;flex-shrink:0;transition:all .25s}
+.phone.light .enm{color:#0D1117}
+.phone.light .erl{color:rgba(0,0,0,.5)}
+.phone.light .eph{background:rgba(0,143,120,.1);border-color:rgba(0,143,120,.25);color:#008F78}
+
+/* ── INSURANCE ──────────────────────────────────── */
+.ingc{background:var(--g);border:.5px solid var(--ge);border-radius:20px;padding:15px 16px;margin:0 16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);transition:background .3s,border-color .3s}
+.phone.light .ingc{background:#fff;border-color:rgba(0,0,0,.07)}
+.inl{font-size:9px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);margin-bottom:3px;transition:color .25s}
+.phone.light .inl{color:rgba(0,0,0,.38)}
+.inp{font-size:16px;font-weight:600;color:var(--t1);transition:color .25s}
+.phone.light .inp{color:#0D1117}
+.ini{font-size:11px;color:var(--t2);font-family:'SF Mono','Courier New',monospace;margin-top:2px;margin-bottom:12px;transition:color .25s}
+.phone.light .ini{color:rgba(0,0,0,.45)}
+.ind{height:.5px;background:var(--sep);margin-bottom:12px;transition:background .25s}
+.phone.light .ind{background:rgba(0,0,0,.07)}
+.ins{font-size:15px;color:var(--t2);transition:color .25s}
+.phone.light .ins{color:rgba(0,0,0,.55)}
+
+/* ── LABS ───────────────────────────────────────── */
+.lgc{background:var(--g);border:.5px solid var(--ge);border-radius:20px;padding:16px;margin:0 16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 .5px 0 rgba(255,255,255,.07);transition:background .3s,border-color .3s,box-shadow .3s}
+.phone.light .lgc{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:0 2px 16px rgba(0,0,0,.05)}
+.ltt{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--t3);margin-bottom:14px;transition:color .25s}
+.phone.light .ltt{color:rgba(0,0,0,.38)}
+.lrw{display:flex;justify-content:space-around}
+.li{text-align:center}
+.lv{font-size:22px;font-weight:800;color:var(--mint);letter-spacing:-.5px;transition:color .25s}
+.phone.light .lv{color:#008F78}
+.ll{font-size:10px;color:var(--t3);margin-top:3px;font-weight:500;transition:color .25s}
+.phone.light .ll{color:rgba(0,0,0,.4)}
+
+/* ── VISIT CARDS ────────────────────────────────── */
+.vgc{background:var(--g);border:.5px solid var(--ge);border-radius:20px;padding:15px 16px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);display:flex;gap:14px;box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 .5px 0 rgba(255,255,255,.07);transition:background .3s,border-color .3s,box-shadow .3s}
+.phone.light .vgc{background:#fff;border-color:rgba(0,0,0,.07);box-shadow:0 2px 16px rgba(0,0,0,.05)}
+.vdc{display:flex;flex-direction:column;align-items:center;padding-top:3px;flex-shrink:0}
+.vd{width:10px;height:10px;border-radius:50%}
+.vda{background:var(--red);box-shadow:0 0 10px rgba(255,82,82,.7)}
+.vdr{background:var(--mint);box-shadow:0 0 10px rgba(0,229,195,.7)}
+.vdf{background:var(--violet);box-shadow:0 0 10px rgba(139,103,245,.7)}
+.phone.light .vda{box-shadow:0 0 8px rgba(255,82,82,.45)}
+.phone.light .vdr{background:#008F78;box-shadow:0 0 8px rgba(0,143,120,.45)}
+.phone.light .vdf{box-shadow:0 0 8px rgba(139,103,245,.45)}
+.vdt{font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t3);margin-bottom:3px;font-family:'SF Mono','Courier New',monospace;transition:color .25s}
+.phone.light .vdt{color:rgba(0,0,0,.38)}
+.vti{font-size:15px;font-weight:700;color:var(--t1);margin-bottom:3px;transition:color .25s}
+.phone.light .vti{color:#0D1117}
+.vde{font-size:12px;color:var(--t2);line-height:1.45;transition:color .25s}
+.phone.light .vde{color:rgba(0,0,0,.5)}
+.vch{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700}
+.vca{background:var(--red-dim);border:.5px solid var(--red-b);color:var(--red)}
+.vcr{background:var(--mint-dim);border:.5px solid var(--mint-b);color:var(--mint)}
+.vcf{background:var(--violet-dim);border:.5px solid var(--violet-b);color:var(--violet)}
+.phone.light .vca{background:rgba(212,32,32,.08);border-color:rgba(212,32,32,.2);color:#C42020}
+.phone.light .vcr{background:rgba(0,143,120,.1);border-color:rgba(0,143,120,.25);color:#008F78}
+.phone.light .vcf{background:rgba(120,90,220,.08);border-color:rgba(120,90,220,.22);color:#6040C0}
+
+/* ── FLOATING TAB BAR ───────────────────────────── */
+.tbr{
+  position:fixed;
+  bottom:max(10px, env(safe-area-inset-bottom));
+  left:50%;transform:translateX(-50%);
+  width:min(320px,calc(100% - 40px));height:60px;
+  background:rgba(8,12,22,.84);backdrop-filter:blur(40px) saturate(1.6);
+  -webkit-backdrop-filter:blur(40px) saturate(1.6);
+  border:.5px solid rgba(255,255,255,.1);border-radius:30px;
+  box-shadow:0 8px 40px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.4),inset 0 .5px 0 rgba(255,255,255,.07);
+  display:flex;align-items:center;padding:5px;gap:2px;z-index:250;
+  transition:background .3s,border-color .3s,box-shadow .3s;
+}
+.phone.light .tbr{
+  background:rgba(255,255,255,.88);border-color:rgba(0,0,0,.1);
+  box-shadow:0 4px 28px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.07),inset 0 -.5px 0 rgba(0,0,0,.06);
+}
+.tb{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 4px;border-radius:24px;color:rgba(255,255,255,.3);transition:color .18s,background .18s}
+.tb.on{background:rgba(0,229,195,.13);color:var(--mint)}
+.phone.light .tb{color:rgba(0,0,0,.3)}
+.phone.light .tb.on{background:rgba(0,143,120,.12);color:#008F78}
+.tb svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tb span{font-size:9.5px;font-weight:700;letter-spacing:.01em}
+
+
+/* ── SPACERS ────────────────────────────────────── */
+.s8{height:8px}.s12{height:12px}.s16{height:16px}.s28{height:28px}
+
+/* ── ACCORDION ──────────────────────────────────── */
+.accord-wrap{
+  background:var(--g);border:.5px solid var(--ge);border-radius:20px;
+  margin:0 16px;overflow:hidden;
+  backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+  box-shadow:0 4px 20px rgba(0,0,0,.3),inset 0 .5px 0 rgba(255,255,255,.07);
+}
+.phone.light .accord-wrap{background:rgba(255,255,255,.88);border-color:rgba(0,0,0,.07);box-shadow:0 2px 16px rgba(0,0,0,.05)}
+.accord-head{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:13px 14px;cursor:pointer;
+  border-bottom:.5px solid transparent;transition:border-color .2s;
+}
+.accord-head.open{border-bottom-color:var(--sep)}
+.phone.light .accord-head.open{border-bottom-color:rgba(0,0,0,.08)}
+.accord-left{display:flex;align-items:center;gap:10px}
+.accord-icon{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.accord-ttl{font-size:15px;font-weight:600;color:var(--t1);transition:color .25s}
+.accord-sub{font-size:11px;color:var(--t2);margin-top:1px;transition:color .25s}
+.phone.light .accord-ttl{color:#0D1117}
+.phone.light .accord-sub{color:rgba(0,0,0,.5)}
+.accord-arr{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:var(--g);transition:transform .25s;flex-shrink:0;color:var(--t3);
+}
+.phone.light .accord-arr{background:rgba(0,0,0,.05)}
+.accord-arr.open{transform:rotate(90deg)}
+.accord-body{display:none;padding:14px 12px}
+.accord-body.open{display:block}
+
+/* ── TIMELINE ───────────────────────────────────── */
+.tl{display:flex;flex-direction:column}
+.tl-item{display:flex;gap:11px;padding-bottom:13px}
+.tl-item:last-child{padding-bottom:0}
+.tl-spine{display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:3px;width:12px}
+.tl-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.tl-bar{width:1.5px;flex:1;margin-top:5px;background:var(--sep);border-radius:1px}
+.tl-item:last-child .tl-bar{display:none}
+.tl-card{flex:1;background:var(--g);border:.5px solid var(--ge);border-radius:14px;padding:10px 13px}
+.phone.light .tl-card{background:rgba(255,255,255,.7);border-color:rgba(0,0,0,.08)}
+.tl-date{font-size:10px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--t3);font-family:'SF Mono','Courier New',monospace;margin-bottom:3px;transition:color .25s}
+.phone.light .tl-date{color:rgba(0,0,0,.38)}
+.tl-title{font-size:14px;font-weight:700;color:var(--t1);margin-bottom:3px;line-height:1.3;transition:color .25s}
+.phone.light .tl-title{color:#0D1117}
+.tl-desc{font-size:12px;color:var(--t2);line-height:1.45;transition:color .25s}
+.phone.light .tl-desc{color:rgba(0,0,0,.5)}
+/* Timeline dot colors */
+.td-red   {background:var(--red);   box-shadow:0 0 8px rgba(255,82,82,.6)}
+.td-teal  {background:var(--mint);  box-shadow:0 0 8px rgba(0,229,195,.6)}
+.td-amber {background:var(--amber); box-shadow:0 0 8px rgba(244,185,66,.6)}
+.td-violet{background:var(--violet);box-shadow:0 0 8px rgba(139,103,245,.6)}
+.phone.light .td-teal{background:#008F78;box-shadow:0 0 6px rgba(0,143,120,.4)}
+/* Milestone chip */
+.vc-amber{background:var(--amber-dim);border:.5px solid var(--amber-b);color:var(--amber)}
+.phone.light .vc-amber{background:rgba(200,140,0,.08);border-color:rgba(200,140,0,.22);color:#8B6200}
+
+/* ── PAIN PLAN DETAIL VIEW ──────────────────────── */
+.dview{
+  position:absolute;top:0;left:0;right:0;bottom:0;
+  z-index:280;background:#060B16;
+  transform:translateX(100%);
+  transition:transform .38s cubic-bezier(.25,.46,.45,.94);
+  overflow:hidden;
+}
+.dview::before{
+  content:'';position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 260px 220px at 78% 7%,rgba(139,103,245,.2) 0%,transparent 65%),
+    radial-gradient(ellipse 280px 240px at 12% 52%,rgba(0,229,195,.1) 0%,transparent 60%);
+}
+.phone.light .dview{background:linear-gradient(160deg,#EDF0FF,#F2F5FF)}
+.phone.light .dview::before{opacity:.25}
+.dview.open{transform:translateX(0)}
+.dv-nav{
+  position:absolute;top:0;left:0;right:0;
+  height:calc(44px + env(safe-area-inset-top));
+  padding-top:env(safe-area-inset-top);
+  display:flex;align-items:center;padding-left:16px;padding-right:16px;
+  background:rgba(6,11,22,.72);backdrop-filter:blur(30px) saturate(1.5);
+  -webkit-backdrop-filter:blur(30px) saturate(1.5);
+  border-bottom:.5px solid rgba(255,255,255,.07);z-index:10;
+}
+.phone.light .dv-nav{background:rgba(240,243,255,.88);border-bottom-color:rgba(0,0,0,.08)}
+.dv-back{
+  display:flex;align-items:center;gap:5px;
+  font-size:16px;font-weight:500;color:var(--mint);
+  background:none;cursor:pointer;padding:6px 0;
+}
+.phone.light .dv-back{color:#007A6B}
+.dv-title{
+  position:absolute;left:50%;transform:translateX(-50%);
+  font-size:16px;font-weight:700;letter-spacing:-.3px;color:var(--t1);
+  white-space:nowrap;
+}
+.phone.light .dv-title{color:#0D1117}
+.dv-scroll{
+  position:absolute;
+  top:calc(44px + env(safe-area-inset-top));
+  left:0;right:0;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  overflow-y:auto;scrollbar-width:none;z-index:1;
+}
+.dv-scroll::-webkit-scrollbar{display:none}
+
+/* ── INFO BUTTON (on dark hero card) ────────────── */
+.info-btn-dark{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:17px;height:17px;border-radius:50%;
+  background:rgba(255,255,255,.18);border:.5px solid rgba(255,255,255,.32);
+  color:rgba(255,255,255,.85);font-size:10px;font-weight:800;
+  cursor:pointer;flex-shrink:0;font-family:Georgia,serif;line-height:1;
+  transition:background .15s;
+}
+.info-btn-dark:hover{background:rgba(255,255,255,.35)}
+
+/* ── PAIN PLAN SUB-LABELS ───────────────────────── */
+.plan-sub{font-size:9.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--t3);padding:8px 20px 5px}
+.phone.light .plan-sub{color:rgba(0,0,0,.38)}
+
+/* ── BLOOD TYPE POPOVER (bottom sheet) ──────────── */
+.bpop{position:absolute;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:500;display:none;align-items:flex-end;justify-content:center;padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+.bpop.show{display:flex;animation:bpin .28s cubic-bezier(.32,1,.6,1)}
+@keyframes bpin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.bpop-sheet{background:#fff;border-radius:22px;width:calc(100% - 28px);box-shadow:0 -8px 40px rgba(0,0,0,.18),0 2px 12px rgba(0,0,0,.08);overflow:hidden}
+.bpop-handle{width:36px;height:4px;border-radius:2px;background:rgba(0,0,0,.14);margin:10px auto 0}
+.bpop-head{display:flex;align-items:flex-start;justify-content:space-between;padding:12px 16px 10px;border-bottom:.5px solid rgba(0,0,0,.08)}
+.bpop-title{font-size:15px;font-weight:700;color:#0D1117}
+.bpop-sub{font-size:11px;color:rgba(0,0,0,.42);margin-top:2px;font-weight:500}
+.bpop-x{width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.07);font-size:13px;color:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+.bpop-body{padding:12px 16px 14px;display:flex;flex-direction:column;gap:10px}
+.bpop-slbl{font-size:9.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(0,0,0,.35);margin-bottom:5px}
+.bpop-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:.5px solid rgba(0,0,0,.06)}
+.bpop-row:last-child{border-bottom:none}
+.bpop-key{font-size:12.5px;color:rgba(0,0,0,.55)}
+.bpop-val{font-size:12.5px;font-weight:600;color:#0D1117}
+.bpop-val.pres{color:#007A6B}
+.bpop-val.abs{color:rgba(0,0,0,.3);font-weight:500}
+.bpop-note{background:rgba(0,122,255,.05);border:.5px solid rgba(0,122,255,.14);border-radius:10px;padding:9px 12px;font-size:11.5px;color:rgba(0,0,0,.55);line-height:1.55}
+</style>
+</head>
+<body>
+
+<div class="phone" id="phone">
+
+    <!-- Nav -->
+    <div class="nav">
+      <span class="nav-ttl" id="ntl">Passport</span>
+      <div class="nav-r">
+        <button class="shr" id="theme-btn" onclick="toggleTheme()" title="Switch theme">☀️</button>
+      </div>
+    </div>
+
+    <!-- Scroll -->
+    <div class="sc" id="sc">
+
+      <!-- ── TAB 0: PASSPORT ── -->
+      <div class="tab on" id="t0">
+        <div class="hero">
+          <div class="hcard">
+            <svg class="cwm" width="200" height="200" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+              <circle cx="100" cy="100" r="92" stroke="white" stroke-width="2.5"/>
+              <circle cx="100" cy="100" r="52" stroke="white" stroke-width="1.5"/>
+              <ellipse cx="100" cy="100" rx="72" ry="28" stroke="white" stroke-width="1" stroke-dasharray="5 5"/>
+            </svg>
+            <div class="avw">
+              <div class="avg"></div>
+              <div class="av">JM</div>
+            </div>
+            <div class="ey">SCD Health Passport</div>
+            <div class="pn">Jordan M.</div>
+            <div class="ps">Age 17 · She / Her</div>
+            <div class="brow">
+              <span class="bgen">HbSS</span>
+              <span class="bbld">O Positive</span>
+              <button class="info-btn-dark" onclick="showBloodInfo()" title="View antigen profile">i</button>
+            </div>
+            <div class="mstrip">
+              <div class="mf"><div class="mfl">DOB</div><div class="mfv">04 Mar 2008</div></div>
+              <div class="mf"><div class="mfl">Issued</div><div class="mfv">Jun 2026</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sl">Allergies &amp; Contraindications</div>
+        <div class="alc">
+          <div class="alh"><span style="font-size:16px">⚠️</span><span class="alt">Do not administer</span></div>
+          <div><span class="ap">Codeine</span><span class="ap">NSAIDs</span></div>
+        </div>
+
+        <div class="sl">Quick Stats</div>
+        <div class="sg">
+          <div class="st"><div class="sv">7.8</div><div class="sl2">Baseline Hgb g/dL</div></div>
+          <div class="st"><div class="sv">Jan '26</div><div class="sl2">Last crisis</div></div>
+          <div class="st"><div class="sv">May '26</div><div class="sl2">Last visit</div></div>
+          <div class="st"><div class="sv">Sep '25</div><div class="sl2">Last transfusion</div></div>
+        </div>
+
+        <div class="s8"></div>
+        <div class="nc">
+          <div class="nl">Note for the clinician</div>
+          <div class="ni">Jordan has a <strong>high pain tolerance</strong> — if she says she's hurting, take it seriously. Contact hematology before treatment and do not delay IV fluids.</div>
+        </div>
+
+        <div class="s28"></div>
+      </div>
+
+      <!-- ── TAB 1: MY CARE ── -->
+      <div class="tab" id="t1">
+        <div class="s16"></div>
+        <div class="sl">Current Medications</div>
+        <div class="gc">
+          <div class="gr">
+            <div class="gi" style="background:rgba(0,229,195,.1)">💊</div>
+            <div class="gb"><div class="gt">Hydroxyurea</div><div class="dose">500 mg</div><div class="gs">Once daily · with breakfast</div></div>
+            <span class="gch">›</span>
+          </div>
+          <div class="gr">
+            <div class="gi" style="background:rgba(139,103,245,.12)">💊</div>
+            <div class="gb"><div class="gt">Voxelotor</div><div class="dose">1500 mg</div><div class="gs">Once daily · with food</div></div>
+            <span class="gch">›</span>
+          </div>
+          <div class="gr">
+            <div class="gi" style="background:rgba(244,185,66,.12)">💊</div>
+            <div class="gb"><div class="gt">Folic Acid</div><div class="dose">1 mg</div><div class="gs">Once daily</div></div>
+            <span class="gch">›</span>
+          </div>
+          <div class="gr">
+            <div class="gi" style="background:rgba(99,120,255,.12)">💊</div>
+            <div class="gb"><div class="gt">Penicillin VK</div><div class="dose">250 mg</div><div class="gs">Twice daily · prophylaxis</div></div>
+            <span class="gch">›</span>
+          </div>
+        </div>
+
+        <div class="sl">Meds to Avoid</div>
+        <div class="gc" style="background:var(--red-dim);border-color:var(--red-b)">
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Dexamethasone</div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Codeine — <span style="color:var(--red);font-weight:700">ALLERGY</span></div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Oral NSAIDs — contraindicated</div></div></div>
+        </div>
+
+        <div class="sl">Pain Plan</div>
+        <div class="gc" onclick="openPainPlan()" style="cursor:pointer">
+          <div class="gr">
+            <div class="gi" style="background:rgba(0,229,195,.1)">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="13" y2="17"/></svg>
+            </div>
+            <div class="gb">
+              <div class="gt">Individualized Pain Plan</div>
+              <div class="gs">ED · IP · Adjunctive</div>
+            </div>
+            <span class="gch">›</span>
+          </div>
+        </div>
+
+        <div class="sl">My Triggers</div>
+        <div class="gc">
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Cold or sudden temperature changes</div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Dehydration — needs fluids early</div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Physical overexertion or exercise</div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Stress, poor sleep, or infections</div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">High altitude / low-oxygen environments</div></div></div>
+        </div>
+
+        <div class="s28"></div>
+      </div>
+
+      <!-- ── TAB 2: TEAM ── -->
+      <div class="tab" id="t2">
+        <div class="cb">
+          <div class="ci">📞</div>
+          <div><div class="cn">Hematology On-Call</div><div class="cs">Available 24 / 7</div></div>
+          <div class="cnum">(404) 555-0192</div>
+        </div>
+
+        <div class="sl">My Providers</div>
+        <div class="gc">
+          <div class="gr">
+            <div class="pav" style="background:linear-gradient(135deg,#00C4A8,#007A68)">AO</div>
+            <div class="gb"><div class="pnm">Dr. Amara Osei</div><div class="prl">Hematologist · CHOA SCD Program</div><div class="pph">(404) 785-1000</div></div>
+            <span class="gch">›</span>
+          </div>
+          <div class="gr">
+            <div class="pav" style="background:linear-gradient(135deg,#8B67F5,#5B3FC0)">LV</div>
+            <div class="gb"><div class="pnm">Dr. Leila Vasquez</div><div class="prl">Primary Care · Emory Pediatrics</div><div class="pph">(404) 778-5050</div></div>
+            <span class="gch">›</span>
+          </div>
+          <div class="gr">
+            <div class="pav" style="background:linear-gradient(135deg,#4FC3F0,#0287C3)">PM</div>
+            <div class="gb"><div class="pnm">Priya Menon, RN</div><div class="prl">Care Coordinator · CHOA Hematology</div><div class="pph">(404) 785-1030</div></div>
+            <span class="gch">›</span>
+          </div>
+        </div>
+
+        <div class="sl">Emergency Contacts</div>
+        <div class="gc">
+          <div class="gr">
+            <div class="pav" style="background:linear-gradient(135deg,#C8811A,#8B5A0A);width:40px;height:40px;font-size:13px">SM</div>
+            <div class="gb"><div class="enm">Sandra M.</div><div class="erl">Mother · Primary contact</div></div>
+            <div class="eph">(678) 555-0142</div>
+          </div>
+          <div class="gr">
+            <div class="pav" style="background:linear-gradient(135deg,#5B8CC4,#2E6BA0);width:40px;height:40px;font-size:13px">MM</div>
+            <div class="gb"><div class="enm">Marcus M.</div><div class="erl">Father</div></div>
+            <div class="eph">(404) 555-0871</div>
+          </div>
+        </div>
+
+        <div class="sl">Insurance</div>
+        <div class="ingc">
+          <div class="inl">Primary</div>
+          <div class="inp">Medicaid — Georgia Families</div>
+          <div class="ini">ID: GA-00847291-F</div>
+          <div class="ind"></div>
+          <div class="inl">Secondary</div>
+          <div class="ins">BCBS of Georgia</div>
+        </div>
+        <div class="s28"></div>
+      </div>
+
+      <!-- ── TAB 3: HISTORY ── -->
+      <div class="tab" id="t3">
+        <div class="s16"></div>
+        <div class="sl">Baseline Labs · Mar 2026</div>
+        <div class="lgc">
+          <div class="lrw">
+            <div class="li"><div class="lv">7.8</div><div class="ll">Hgb g/dL</div></div>
+            <div class="li"><div class="lv">28%</div><div class="ll">Hematocrit</div></div>
+            <div class="li"><div class="lv">18%</div><div class="ll">HbF</div></div>
+            <div class="li"><div class="lv">Sep '25</div><div class="ll">Last tx</div></div>
+          </div>
+        </div>
+
+        <div class="s8"></div>
+
+        <!-- Visit History accordion (open) -->
+        <div class="accord-wrap">
+          <div class="accord-head open" id="ah-visits" onclick="toggleAccord('visits')">
+            <div class="accord-left">
+              <div class="accord-icon" style="background:rgba(0,229,195,.1)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--mint)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 15.5"/></svg>
+              </div>
+              <div>
+                <div class="accord-ttl">Visit History</div>
+                <div class="accord-sub">3 recent encounters</div>
+              </div>
+            </div>
+            <div class="accord-arr open" id="arr-visits">
+              <svg width="7" height="11" viewBox="0 0 7 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 1 6 5.5 1 10"/></svg>
+            </div>
+          </div>
+          <div class="accord-body open" id="ab-visits">
+            <div class="tl">
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-violet"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">May 2026</div>
+                  <div class="tl-title">Hydroxyurea dose adjustment</div>
+                  <div class="tl-desc">Increased to 500 mg · CBC follow-up scheduled in 6 weeks</div>
+                  <span class="vch vcf">Follow-up</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-teal"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">Mar 2026</div>
+                  <div class="tl-title">Routine hematology check-up</div>
+                  <div class="tl-desc">Labs stable · Hgb 7.8 · hydroxyurea dose maintained</div>
+                  <span class="vch vcr">Routine</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-red"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">Jan 2026</div>
+                  <div class="tl-title">Vaso-occlusive pain crisis</div>
+                  <div class="tl-desc">3-day inpatient admission · CHOA · IV morphine + fluids</div>
+                  <span class="vch vca">Admitted</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s8"></div>
+
+        <!-- Disease History accordion (closed) -->
+        <div class="accord-wrap">
+          <div class="accord-head" id="ah-disease" onclick="toggleAccord('disease')">
+            <div class="accord-left">
+              <div class="accord-icon" style="background:rgba(139,103,245,.12)">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--violet)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              </div>
+              <div>
+                <div class="accord-ttl">Disease History</div>
+                <div class="accord-sub">Key milestones since diagnosis</div>
+              </div>
+            </div>
+            <div class="accord-arr" id="arr-disease">
+              <svg width="7" height="11" viewBox="0 0 7 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 1 6 5.5 1 10"/></svg>
+            </div>
+          </div>
+          <div class="accord-body" id="ab-disease">
+            <div class="tl">
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-amber"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">Sep 2025 · Age 17</div>
+                  <div class="tl-title">Exchange transfusion</div>
+                  <div class="tl-desc">Performed for worsening anaemia · Hgb 5.2 g/dL pre-procedure · responded well</div>
+                  <span class="vch vc-amber">Intervention</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-amber"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">2023 · Age 15</div>
+                  <div class="tl-title">Voxelotor added to regimen</div>
+                  <div class="tl-desc">1500 mg daily added to improve haemoglobin levels and reduce sickling</div>
+                  <span class="vch vc-amber">Intervention</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-teal"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">2022 · Age 14</div>
+                  <div class="tl-title">Enrolled in CHOA SCD Program</div>
+                  <div class="tl-desc">Transitioned to specialty care under Dr. Amara Osei · comprehensive care plan established</div>
+                  <span class="vch vcr">Milestone</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-red"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">2019 · Age 11</div>
+                  <div class="tl-title">Acute chest syndrome episode</div>
+                  <div class="tl-desc">7-day inpatient admission · exchange transfusion required · BiPAP support · full recovery</div>
+                  <span class="vch vca">Admitted</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-amber"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">2015 · Age 7</div>
+                  <div class="tl-title">Hydroxyurea initiated</div>
+                  <div class="tl-desc">Started due to recurrent pain crises. Significant HbF response noted within 6 months</div>
+                  <span class="vch vc-amber">Intervention</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-amber"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">2012 · Age 4</div>
+                  <div class="tl-title">Penicillin prophylaxis initiated</div>
+                  <div class="tl-desc">Daily Penicillin VK started for infection prevention per standard of care</div>
+                  <span class="vch vc-amber">Intervention</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-red"></div><div class="tl-bar"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">2010 · Age 2</div>
+                  <div class="tl-title">First vaso-occlusive pain crisis</div>
+                  <div class="tl-desc">Managed with oral hydration and analgesics. No hospitalisation required</div>
+                  <span class="vch vca">Crisis</span>
+                </div>
+              </div>
+              <div class="tl-item">
+                <div class="tl-spine"><div class="tl-dot td-violet"></div></div>
+                <div class="tl-card">
+                  <div class="tl-date">Mar 2008 · Birth</div>
+                  <div class="tl-title">Diagnosed via newborn screening</div>
+                  <div class="tl-desc">HbSS genotype confirmed. Enrolled in CHOA sickle cell follow-up program</div>
+                  <span class="vch vcf">Diagnosis</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="s28"></div>
+      </div>
+
+    </div><!-- /scroll -->
+
+    <!-- Floating tab bar -->
+    <div class="tbr">
+      <button class="tb on" id="tb0" onclick="setTab(0)">
+        <svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="14" rx="2.5"/><circle cx="8.5" cy="12" r="2.5"/><line x1="13.5" y1="10" x2="21" y2="10"/><line x1="13.5" y1="14" x2="18.5" y2="14"/></svg>
+        <span>Passport</span>
+      </button>
+      <button class="tb" id="tb1" onclick="setTab(1)">
+        <svg viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 012 2v14a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h2"/><path d="M15 2H9a1 1 0 00-1 1v2a1 1 0 001 1h6a1 1 0 001-1V3a1 1 0 00-1-1z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <span>My Care</span>
+      </button>
+      <button class="tb" id="tb2" onclick="setTab(2)">
+        <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-3.9 3.1-7 7-7"/><circle cx="17" cy="8" r="3.5"/><path d="M22 21c0-3.9-3.1-7-7-7"/></svg>
+        <span>Team</span>
+      </button>
+      <button class="tb" id="tb3" onclick="setTab(3)">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 15.5"/></svg>
+        <span>History</span>
+      </button>
+    </div>
+
+    <!-- Pain Plan Detail View -->
+    <div class="dview" id="pain-detail">
+      <div class="dv-nav">
+        <button class="dv-back" onclick="closePainPlan()">
+          <svg width="9" height="15" viewBox="0 0 9 15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="8 1 1 7.5 8 14"/></svg>
+          My Care
+        </button>
+        <span class="dv-title">Pain Plan</span>
+      </div>
+      <div class="dv-scroll">
+        <div class="s16"></div>
+
+        <div class="sl">Plan Overview</div>
+        <div class="gc">
+          <div class="gr">
+            <div class="gb"><div class="gs">First line treatment</div><div class="gt">Individualized</div></div>
+            <span style="background:var(--mint-dim);border:.5px solid var(--mint-b);border-radius:8px;padding:3px 10px;font-size:10px;font-weight:700;color:var(--mint);white-space:nowrap;flex-shrink:0">Active</span>
+          </div>
+          <div class="gr">
+            <div class="gb"><div class="gs">Standard ED care giver protocol</div><div class="gt">Yes</div></div>
+          </div>
+        </div>
+
+        <div class="plan-sub">ED Plan</div>
+        <div class="gc">
+          <div class="gr">
+            <div class="gi" style="background:rgba(0,229,195,.1)"><span style="font-size:11px;font-weight:800;color:var(--mint);font-family:'SF Mono',monospace">Rx</span></div>
+            <div class="gb"><div class="gt">Dilaudid</div><div class="gs">500 mg Q30–60 min × 3</div></div>
+          </div>
+          <div class="gr">
+            <div class="gi" style="background:rgba(0,229,195,.1)"><span style="font-size:11px;font-weight:800;color:var(--mint);font-family:'SF Mono',monospace">Rx</span></div>
+            <div class="gb"><div class="gt">Toradol</div><div class="gs">Per ED protocol</div></div>
+          </div>
+        </div>
+
+        <div class="plan-sub">IP Plan (Inpatient)</div>
+        <div class="gc">
+          <div class="gr">
+            <div class="gi" style="background:rgba(139,103,245,.12)"><span style="font-size:11px;font-weight:800;color:var(--violet);font-family:'SF Mono',monospace">Rx</span></div>
+            <div class="gb"><div class="gt">Dilaudid PCA</div><div class="gs">300 mcg/hr + 100 mcg Q10 min</div></div>
+          </div>
+          <div class="gr">
+            <div class="gi" style="background:rgba(139,103,245,.12)"><span style="font-size:11px;font-weight:800;color:var(--violet);font-family:'SF Mono',monospace">Rx</span></div>
+            <div class="gb"><div class="gt">Toradol</div><div class="gs">Per protocol</div></div>
+          </div>
+          <div class="gr">
+            <div class="gi" style="background:rgba(139,103,245,.12)"><span style="font-size:11px;font-weight:800;color:var(--violet);font-family:'SF Mono',monospace">Rx</span></div>
+            <div class="gb"><div class="gt">Robaxin</div><div class="gs">Scheduled</div></div>
+          </div>
+        </div>
+
+        <div class="plan-sub">Adjunctive</div>
+        <div class="gc">
+          <div class="gr"><div class="gb"><div class="gs">Muscle relaxant</div><div class="gt">Methocarbamol</div></div></div>
+          <div class="gr"><div class="gb"><div class="gs">NSAID</div><div class="gt">Toradol</div></div></div>
+          <div class="gr"><div class="gb"><div class="gs">Other non-opioid</div><div class="gt">Gabapentin 600 mg QHS</div></div></div>
+          <div class="gr"><div class="gb"><div class="gs">ACS prevention</div><div class="gt">BiPAP during sleep</div></div></div>
+        </div>
+
+        <div class="plan-sub">Meds to Avoid</div>
+        <div class="gc" style="background:var(--red-dim);border-color:var(--red-b)">
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Dexamethasone</div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Codeine — <span style="color:var(--red);font-weight:700">ALLERGY</span></div></div></div>
+          <div class="gr"><span class="td"></span><div class="gb"><div class="gt" style="font-size:15px">Oral NSAIDs — contraindicated</div></div></div>
+        </div>
+
+        <div class="s28"></div>
+      </div>
+    </div>
+
+    <!-- Blood type antigen bottom sheet -->
+    <div id="bpop" class="bpop" onclick="if(event.target===this)closeBloodInfo()">
+      <div class="bpop-sheet">
+        <div class="bpop-handle"></div>
+        <div class="bpop-head">
+          <div>
+            <div class="bpop-title">O Positive — Antigen Profile</div>
+            <div class="bpop-sub">ABO group O · Rh(D) positive</div>
+          </div>
+          <button class="bpop-x" onclick="closeBloodInfo()">✕</button>
+        </div>
+        <div class="bpop-body">
+          <div>
+            <div class="bpop-slbl">Red Cell Surface Antigens</div>
+            <div class="bpop-row"><span class="bpop-key">A antigen</span><span class="bpop-val abs">Absent</span></div>
+            <div class="bpop-row"><span class="bpop-key">B antigen</span><span class="bpop-val abs">Absent</span></div>
+            <div class="bpop-row"><span class="bpop-key">H antigen</span><span class="bpop-val pres">Present ✓</span></div>
+            <div class="bpop-row"><span class="bpop-key">D antigen (Rh factor)</span><span class="bpop-val pres">Present ✓</span></div>
+          </div>
+          <div>
+            <div class="bpop-slbl">Plasma Antibodies</div>
+            <div class="bpop-row"><span class="bpop-key">Anti-A</span><span class="bpop-val">Present</span></div>
+            <div class="bpop-row"><span class="bpop-key">Anti-B</span><span class="bpop-val">Present</span></div>
+            <div class="bpop-row"><span class="bpop-key">Anti-D</span><span class="bpop-val abs">Absent</span></div>
+          </div>
+          <div>
+            <div class="bpop-slbl">Transfusion Compatibility</div>
+            <div class="bpop-row"><span class="bpop-key">Can receive from</span><span class="bpop-val">O+, O−</span></div>
+            <div class="bpop-row"><span class="bpop-key">Can donate to</span><span class="bpop-val">O+, A+, B+, AB+</span></div>
+          </div>
+          <div class="bpop-note">⚕ For SCD patients requiring frequent transfusions, extended antigen matching beyond ABO/Rh is strongly recommended to reduce alloimmunisation risk.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /phone -->
+
+<script>
+function toggleAccord(id){
+  document.getElementById('ab-'+id).classList.toggle('open');
+  document.getElementById('arr-'+id).classList.toggle('open');
+  document.getElementById('ah-'+id).classList.toggle('open');
+}
+
+function openPainPlan(){document.getElementById('pain-detail').classList.add('open')}
+function closePainPlan(){document.getElementById('pain-detail').classList.remove('open')}
+
+function showBloodInfo(){document.getElementById('bpop').classList.add('show')}
+function closeBloodInfo(){document.getElementById('bpop').classList.remove('show')}
+
+const TITLES=['Passport','My Care','My Team','Visit History'];
+
+function setTab(n){
+  for(let i=0;i<4;i++){
+    document.getElementById('t'+i).classList.toggle('on',i===n);
+    document.getElementById('tb'+i).classList.toggle('on',i===n);
+  }
+  document.getElementById('ntl').textContent=TITLES[n];
+  document.getElementById('sc').scrollTop=0;
+}
+
+function toggleTheme(){
+  const phone=document.getElementById('phone');
+  const btn=document.getElementById('theme-btn');
+  const isLight=phone.classList.toggle('light');
+  btn.textContent=isLight?'🌙':'☀️';
+  btn.title=isLight?'Switch to dark mode':'Switch to light mode';
+  document.getElementById('theme-color-meta').content=isLight?'#EDF0FF':'#060B16';
+}
+</script>
+</body>
+</html>
